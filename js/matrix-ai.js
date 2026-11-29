@@ -1321,7 +1321,8 @@
         var pageNum = (entry && entry.pageNum) || (prevEv && prevEv.pageNum) || 1;
         var quote = (entry && entry.quote) || (prevEv && prevEv.quote) || '';
         var rects = (entry && entry.rects) || (prevEv && prevEv.rects) || [];
-        var category = (prevEv && prevEv.category) || COL_STYLE[FIELD_RULES[f].col];
+        var matchingHl = (paper && paper.highlights) ? paper.highlights.find(function (h) { return h.sentenceId === sid; }) : null;
+        var category = (matchingHl && matchingHl.category) || (prevEv && prevEv.category) || COL_STYLE[FIELD_RULES[f].col];
 
         newEvidenceMap[String(newB)] = {
           pageNum: pageNum,
@@ -1593,7 +1594,7 @@
   }
 
   async function checkForAppUpdates(silent) {
-    var localVer = window.KM_APP_VERSION || '34.2';
+    var localVer = window.KM_APP_VERSION || '34.4';
     var isDesktopFile = window.location.protocol === 'file:';
     var subEl = KM.$('updateVersionSubtitle');
     var titleEl = KM.$('updateStatusTitle');

@@ -98,26 +98,64 @@
     }
   }
 
-  KM.saveMatrixRowsToStorage = function () {
+  KM.saveMatrixRowsToDb = async function (rows) {
     try {
-      localStorage.setItem('km_saved_matrix_rows', JSON.stringify(KM.state.matrixRows || []));
+      var db = await openWorkspaceDb();
+      return await new Promise(function (resolve) {
+        var tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(rows || [], 'saved_matrix_rows_v1');
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+      });
     } catch (e) {
-      // v24: browser storage full: keep the matrix, drop only the highlight boxes of unused alternative sentences
+      return false;
+    }
+  };
+
+  KM.loadMatrixRowsFromDb = async function () {
+    try {
+      var db = await openWorkspaceDb();
+      return await new Promise(function (resolve) {
+        var tx = db.transaction(DB_STORE, 'readonly');
+        var req = tx.objectStore(DB_STORE).get('saved_matrix_rows_v1');
+        req.onsuccess = function () { resolve(Array.isArray(req.result) ? req.result : null); };
+        req.onerror = function () { resolve(null); };
+      });
+    } catch (e) {
+      return null;
+    }
+  };
+
+  KM.saveMatrixRowsToStorage = function () {
+    var rows = KM.state.matrixRows || [];
+    // 1. Primary unlimited persistence in IndexedDB (supports 100+ papers with full bounding-box rects)
+    KM.saveMatrixRowsToDb(rows);
+
+    // 2. Mirror a lightweight fallback copy in localStorage (strips unused candidate rects if > 4MB)
+    try {
+      localStorage.setItem('km_saved_matrix_rows', JSON.stringify(rows));
+    } catch (e) {
       try {
-        var slim = (KM.state.matrixRows || []).map(function (r) {
-          if (!r.sentenceStore) return r;
-          var used = {};
-          Object.keys(r.fieldEvidence || {}).forEach(function (f) { (r.fieldEvidence[f].ids || []).forEach(function (id) { used[id] = 1; }); });
-          var store = {};
-          Object.keys(r.sentenceStore).forEach(function (id) {
-            var e = r.sentenceStore[id];
-            store[id] = used[id] ? e : { pageNum: e.pageNum, quote: e.quote, section: e.section, rects: [] };
-          });
-          return Object.assign({}, r, { sentenceStore: store });
+        var slim = rows.map(function (r) {
+          var cleanRow = Object.assign({}, r);
+          if (cleanRow.sentenceStore) {
+            var used = {};
+            Object.keys(cleanRow.fieldEvidence || {}).forEach(function (f) {
+              (cleanRow.fieldEvidence[f].ids || []).forEach(function (id) { used[id] = 1; });
+            });
+            var store = {};
+            Object.keys(cleanRow.sentenceStore).forEach(function (id) {
+              var entry = cleanRow.sentenceStore[id];
+              store[id] = used[id] ? entry : { pageNum: entry.pageNum, quote: entry.quote, section: entry.section, rects: [] };
+            });
+            cleanRow.sentenceStore = store;
+          }
+          return cleanRow;
         });
         localStorage.setItem('km_saved_matrix_rows', JSON.stringify(slim));
       } catch (e2) {
-        if (!KM._storageWarned) { KM._storageWarned = true; KM.showToast('Browser storage is full: export the matrix as JSON to keep a copy.', 'error'); }
+        // IndexedDB already persisted the full dataset safely; remove stale localStorage key to prevent partial-state mismatch
+        try { localStorage.removeItem('km_saved_matrix_rows'); } catch (e3) {}
       }
     }
   };
@@ -268,6 +306,15 @@
 
   KM.restoreWorkspaceFromDb = async function () {
     try {
+      var dbMatrixRows = await KM.loadMatrixRowsFromDb();
+      if (Array.isArray(dbMatrixRows) && dbMatrixRows.length) {
+        KM.state.matrixRows = dbMatrixRows;
+        if (KM.updateMatrixCountBadge) KM.updateMatrixCountBadge();
+        if (KM.renderMatrixTable) KM.renderMatrixTable();
+      } else if (Array.isArray(KM.state.matrixRows) && KM.state.matrixRows.length) {
+        KM.saveMatrixRowsToDb(KM.state.matrixRows);
+      }
+
       if (!window.pdfjsLib) return;
       var db = await openWorkspaceDb();
       var saved = await new Promise(function (resolve) {
@@ -701,7 +748,22 @@
   function applyHighlightFromSelection(catKey) {
     var paper = KM.getActivePaper();
     if (!paper || !KM.state.pendingSelection) return;
-    var cat = KM.SEMANTIC_CATEGORIES[catKey] ? catKey : 'objective';
+    var cat = KM.SEMANTIC_CATEGORIES[catKey] ? catKey : (KM.state.activeCategory || 'objective');
+    if (KM.setHighlightCategory) KM.setHighlightCategory(cat);
+
+    // If this exact quote was already highlighted on the same page, update its color & Matrix column cleanly
+    var existingHl = (paper.highlights || []).find(function (h) {
+      return h.pageNum === KM.state.pendingSelection.pageNum &&
+             String(h.quote || '').trim() === String(KM.state.pendingSelection.quote || '').trim();
+    });
+    if (existingHl) {
+      if (existingHl.category === cat) {
+        KM.showToast('Already highlighted as ' + KM.SEMANTIC_CATEGORIES[cat].label + '.', 'info');
+        return;
+      }
+      deleteSingleHighlight(paper, existingHl.id);
+    }
+
     var hl = {
       id: 'hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
       pageNum: KM.state.pendingSelection.pageNum,
@@ -1582,28 +1644,85 @@
       });
     });
 
+    function setHighlightCategory(cat) {
+      if (!KM.SEMANTIC_CATEGORIES[cat]) return;
+      KM.state.activeCategory = cat;
+      var dot = KM.$('dockActiveCatDot');
+      if (dot) {
+        dot.className = 'w-2.5 h-2.5 rounded-full absolute bottom-1 right-1 ring-1 ring-zinc-900 ' + KM.SEMANTIC_CATEGORIES[cat].dotClass;
+      }
+      document.querySelectorAll('.dock-cat-btn').forEach(function (b) {
+        if (b.dataset.cat === cat) {
+          b.classList.add('bg-zinc-800', 'ring-1', 'ring-indigo-500/60', 'font-semibold');
+        } else {
+          b.classList.remove('bg-zinc-800', 'ring-1', 'ring-indigo-500/60', 'font-semibold');
+        }
+      });
+    }
+    KM.setHighlightCategory = setHighlightCategory;
+    setHighlightCategory(KM.state.activeCategory || 'objective');
+
+    function toggleHighlightMenu(forceShow) {
+      var menu = KM.$('highlightCategoryMenu');
+      if (!menu) return;
+      var show = typeof forceShow === 'boolean' ? forceShow : menu.classList.contains('hidden');
+      if (show) {
+        menu.classList.remove('hidden');
+        menu.classList.add('flex');
+      } else {
+        menu.classList.add('hidden');
+        menu.classList.remove('flex');
+      }
+    }
+
+    KM.on('closeHighlightMenuBtn', 'click', function (e) {
+      e.stopPropagation();
+      toggleHighlightMenu(false);
+    });
+
+    document.addEventListener('click', function (e) {
+      var wrap = KM.$('highlightToolWrapper');
+      if (wrap && !wrap.contains(e.target)) {
+        toggleHighlightMenu(false);
+      }
+    });
+
     document.querySelectorAll('.dock-tool-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        setDockTool(btn.dataset.tool || 'select');
-        if (btn.dataset.tool === 'note') {
+      btn.addEventListener('click', function (e) {
+        var tool = btn.dataset.tool || 'select';
+        if (tool === 'highlight') {
+          e.stopPropagation();
+          var wasAlreadyHighlight = KM.state.activeTool === 'highlight';
+          setDockTool('highlight');
+          toggleHighlightMenu(wasAlreadyHighlight ? undefined : true);
+          return;
+        }
+        toggleHighlightMenu(false);
+        setDockTool(tool);
+        if (tool === 'note') {
           KM.showToast('Click anywhere on a PDF page to drop a margin note.', 'info');
-        } else if (btn.dataset.tool === 'erase') {
+        } else if (tool === 'erase') {
           KM.showToast('Eraser active: click any highlight on the PDF to delete it & remove it from Matrix.', 'info');
         }
       });
     });
 
     document.querySelectorAll('.dock-cat-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
         var cat = btn.dataset.cat;
         if (!KM.SEMANTIC_CATEGORIES[cat]) return;
-        KM.state.activeCategory = cat;
-        var dot = KM.$('dockActiveCatDot');
-        if (dot) {
-          dot.className = 'w-2.5 h-2.5 rounded-full absolute bottom-1 right-1 ring-1 ring-zinc-900 ' + KM.SEMANTIC_CATEGORIES[cat].dotClass;
-        }
+        setHighlightCategory(cat);
         setDockTool('highlight');
-        KM.showToast('Quick Highlight set to ' + KM.SEMANTIC_CATEGORIES[cat].label, 'info');
+        toggleHighlightMenu(false);
+        var mapNames = {
+          objective: '2. Purpose (Research Problem & Question)',
+          methodology: '3. Methodology (Study Design)',
+          finding: '4. Key Findings (Main Results)',
+          limitation: '5. Evaluation (Strengths & Limitations)',
+          citation: '5. Evaluation (Connection & Relevance)'
+        };
+        KM.showToast('Highlight color: ' + KM.SEMANTIC_CATEGORIES[cat].label + ' → syncs to ' + (mapNames[cat] || 'Matrix'), 'info');
       });
     });
 

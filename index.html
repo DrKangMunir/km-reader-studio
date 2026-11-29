@@ -25,7 +25,7 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   
   <!-- Custom Dark Slate & Optical Layer Styles -->
-  <link rel="stylesheet" href="styles.css?v=34.2" />
+  <link rel="stylesheet" href="styles.css?v=34.4" />
 </head>
 <body class="flex flex-col h-[100dvh] w-screen bg-[#111114] text-zinc-100 select-none overflow-hidden">
 
@@ -62,7 +62,7 @@
 
     <!-- Right: Update Pill, Privacy/About, Gemini Status Pill & Ask AI Assistant Toggle -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v34.2)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
+      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v34.4)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
         <i class="ph-bold ph-arrows-clockwise"></i>
         <span id="updateBtnLabel" class="hidden md:inline">Update</span>
         <span id="updateAvailableDot" class="hidden w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#111114] absolute -top-0.5 -right-0.5"></span>
@@ -141,28 +141,36 @@
         <i class="ph-bold ph-cursor text-base"></i>
       </button>
 
-      <!-- Quick Highlight Tool + Active Color Selector -->
-      <div class="relative group">
-        <button id="toolHighlightBtn" type="button" data-tool="highlight" title="Quick Highlight Tool" class="dock-tool-btn w-9 h-9 rounded-xl text-zinc-300 hover:bg-zinc-800 flex items-center justify-center transition relative cursor-pointer">
+      <!-- Quick Highlight Tool + Click-to-Pin Color & Matrix Column Selector -->
+      <div id="highlightToolWrapper" class="relative">
+        <button id="toolHighlightBtn" type="button" data-tool="highlight" title="Quick Highlight Tool (Click to choose color & Matrix column)" class="dock-tool-btn w-9 h-9 rounded-xl text-zinc-300 hover:bg-zinc-800 flex items-center justify-center transition relative cursor-pointer">
           <i class="ph-bold ph-highlighter-circle text-base"></i>
           <span id="dockActiveCatDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 absolute bottom-1 right-1 ring-1 ring-zinc-900"></span>
         </button>
-        <div class="hidden group-hover:flex flex-col gap-1 absolute bottom-12 left-0 md:bottom-auto md:left-11 md:top-0 bg-[#18181d] border border-zinc-700 rounded-xl p-2 shadow-2xl w-44 z-30">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 px-1.5 pb-1 border-b border-zinc-800">Highlight Category</div>
-          <button type="button" data-cat="objective" class="dock-cat-btn flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Objective
+        <div id="highlightCategoryMenu" class="hidden flex-col gap-1 absolute bottom-12 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-auto md:left-11 md:top-0 bg-[#18181d] border border-zinc-700 rounded-2xl p-2 shadow-2xl w-56 z-40">
+          <div class="flex items-center justify-between px-1.5 pb-1 border-b border-zinc-800">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Highlight → Matrix Column</span>
+            <button id="closeHighlightMenuBtn" type="button" class="text-zinc-500 hover:text-zinc-200 text-xs cursor-pointer"><i class="ph-bold ph-x"></i></button>
+          </div>
+          <button type="button" data-cat="objective" class="dock-cat-btn flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span> Objective</span>
+            <span class="text-[9.5px] text-amber-300/80">→ 2. Purpose</span>
           </button>
-          <button type="button" data-cat="methodology" class="dock-cat-btn flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Methodology
+          <button type="button" data-cat="methodology" class="dock-cat-btn flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span> Methodology</span>
+            <span class="text-[9.5px] text-sky-300/80">→ 3. Methods</span>
           </button>
-          <button type="button" data-cat="finding" class="dock-cat-btn flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Findings
+          <button type="button" data-cat="finding" class="dock-cat-btn flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span> Findings</span>
+            <span class="text-[9.5px] text-emerald-300/80">→ 4. Results</span>
           </button>
-          <button type="button" data-cat="limitation" class="dock-cat-btn flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Limitations
+          <button type="button" data-cat="limitation" class="dock-cat-btn flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"></span> Limitations</span>
+            <span class="text-[9.5px] text-rose-300/80">→ 5. Evaluation</span>
           </button>
-          <button type="button" data-cat="citation" class="dock-cat-btn flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
-            <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> Citation
+          <button type="button" data-cat="citation" class="dock-cat-btn flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-800 text-xs text-left text-zinc-200 cursor-pointer">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span> Citation</span>
+            <span class="text-[9.5px] text-purple-300/80">→ 5. Relevance</span>
           </button>
         </div>
       </div>
@@ -697,7 +705,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">KM-Reader Studio — App Updates</h3>
-            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v34.2</p>
+            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v34.4</p>
           </div>
         </div>
         <button id="closeUpdateModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -754,8 +762,8 @@
   <!-- Modular Scripts -->
   <script src="js/security-lock.js"></script>
   <script src="js/installers.js"></script>
-  <script src="js/pdf-engine.js?v=34.2"></script>
-  <script src="js/matrix-ai.js?v=34.2"></script>
+  <script src="js/pdf-engine.js?v=34.4"></script>
+  <script src="js/matrix-ai.js?v=34.4"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', function () {

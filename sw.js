@@ -1,12 +1,12 @@
-const CACHE_NAME = 'km-reader-studio-v34.2';
+const CACHE_NAME = 'km-reader-studio-v34.4';
 const APP_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=34.2',
+  './styles.css?v=34.4',
   './js/security-lock.js',
   './js/installers.js',
-  './js/pdf-engine.js?v=34.2',
-  './js/matrix-ai.js?v=34.2',
+  './js/pdf-engine.js?v=34.4',
+  './js/matrix-ai.js?v=34.4',
   './manifest.json'
 ];
 

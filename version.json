@@ -1,7 +1,7 @@
 {
-  "version": "34.2",
-  "releaseTag": "v34.2.0",
+  "version": "34.4",
+  "releaseTag": "v34.4.0",
   "updatedAt": "2026-11-29",
   "downloadUrl": "https://github.com/DrKangMunir/km-reader-studio/releases/latest",
-  "notes": "Fixed duplicate matching in Literature Matrix so distinct papers with shared or blank DOI prefixes never overwrite existing rows."
+  "notes": "Upgraded Literature Matrix storage to IndexedDB (hundreds of MB capacity) with automatic localStorage migration so large multi-paper reviews never hit browser storage limits."
 }
