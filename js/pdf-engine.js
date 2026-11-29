@@ -125,22 +125,25 @@
   KM.upsertMatrixRow = function (row) {
     if (!row) return;
     KM.state.matrixRows = KM.state.matrixRows || [];
-    var normTitle = String(row.title || row.paperName || '').trim().toLowerCase();
-    var normDoi = String(row.doi || '').trim().toLowerCase();
+    var normTitle = String(row.title || row.paperName || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    var normAuth = String(row.authors || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     var existingIdx = -1;
     for (var i = 0; i < KM.state.matrixRows.length; i++) {
       var cur = KM.state.matrixRows[i];
+      var curTitle = String(cur.title || cur.paperName || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      var curAuth = String(cur.authors || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
       if ((row.paperId && cur.paperId === row.paperId) ||
-          (normDoi && cur.doi && String(cur.doi).trim().toLowerCase() === normDoi) ||
-          (normTitle && String(cur.title || cur.paperName || '').trim().toLowerCase() === normTitle)) {
+          (normTitle && normTitle.length > 15 && curTitle === normTitle && curAuth === normAuth)) {
         existingIdx = i;
         break;
       }
     }
     if (existingIdx !== -1) {
-      KM.state.matrixRows[existingIdx] = Object.assign({}, KM.state.matrixRows[existingIdx], row);
+      var mergedRow = Object.assign({}, KM.state.matrixRows[existingIdx], row);
+      KM.state.matrixRows.splice(existingIdx, 1);
+      KM.state.matrixRows.unshift(mergedRow);
     } else {
-      KM.state.matrixRows.push(row);
+      KM.state.matrixRows.unshift(row);
     }
     KM.saveMatrixRowsToStorage();
   };

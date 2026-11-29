@@ -849,13 +849,99 @@
     return { checked: checked, total: keys.length };
   }
 
+  KM.state.matrixSearchQuery = KM.state.matrixSearchQuery || '';
+  KM.state.matrixFilterOnly = Boolean(KM.state.matrixFilterOnly);
+  KM.state.matrixMatchIndex = typeof KM.state.matrixMatchIndex === 'number' ? KM.state.matrixMatchIndex : -1;
+
+  function highlightSearchTermsInHtml(htmlStr, query) {
+    var q = String(query || '').trim();
+    if (!q) return htmlStr;
+    var escRe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var rx = new RegExp('(' + escRe + ')', 'gi');
+    return htmlStr.split(/(<[^>]+>)/g).map(function (part) {
+      if (!part || part.charAt(0) === '<') return part;
+      return part.replace(rx, '<mark class="km-matrix-mark">$1</mark>');
+    }).join('');
+  }
+
+  function rowMatchesQuery(r, qLower) {
+    if (!qLower) return true;
+    var fields = [
+      r.authors, r.title, r.journal, r.doi,
+      r.settingPopulation, r.problemObjective, r.theoreticalFramework,
+      r.studyDesign, r.dataAnalysis, r.mainResults, r.conclusions,
+      r.strengthsLimitations, r.connectionRelevance
+    ];
+    return fields.some(function (val) {
+      return String(val || '').toLowerCase().indexOf(qLower) !== -1;
+    });
+  }
+
+  function jumpToMatrixMatch(targetIdx) {
+    var container = KM.$('matrixTableContainer');
+    var counter = KM.$('matrixSearchCounter');
+    if (!container) return;
+    var marks = Array.prototype.slice.call(container.querySelectorAll('mark.km-matrix-mark'));
+    marks.forEach(function (m) { m.classList.remove('is-current-match'); });
+    if (!marks.length) {
+      KM.state.matrixMatchIndex = -1;
+      if (counter) counter.textContent = '0/0';
+      return;
+    }
+    var idx = ((targetIdx % marks.length) + marks.length) % marks.length;
+    KM.state.matrixMatchIndex = idx;
+    var activeMark = marks[idx];
+    activeMark.classList.add('is-current-match');
+    activeMark.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    if (counter) counter.textContent = (idx + 1) + '/' + marks.length;
+  }
+
+  function updateMatrixStudyJumpDropdown(allRows) {
+    var sel = KM.$('matrixStudyJumpSelect');
+    if (!sel) return;
+    var prevVal = sel.value;
+    sel.innerHTML = '<option value="">Jump to study (' + allRows.length + ' total)...</option>';
+    allRows.forEach(function (r, i) {
+      var opt = document.createElement('option');
+      opt.value = r.paperId || ('row_' + i);
+      var prefix = i === 0 ? '★ #1 (Newest) ' : ('#' + (i + 1) + ' ');
+      var label = prefix + (r.authors || 'Study') + ' — ' + String(r.title || '').slice(0, 42);
+      opt.textContent = label;
+      sel.appendChild(opt);
+    });
+    if (prevVal) sel.value = prevVal;
+  }
+
   function renderMatrixTable() {
     var container = KM.$('matrixTableContainer');
     if (!container) return;
-    var rows = KM.state.matrixRows || [];
+    var allRows = KM.state.matrixRows || [];
+    updateMatrixStudyJumpDropdown(allRows);
 
-    if (!rows.length) {
+    var q = String(KM.state.matrixSearchQuery || '').trim();
+    var qLower = q.toLowerCase();
+    var clearBtn = KM.$('clearMatrixSearchBtn');
+    if (clearBtn) {
+      if (q) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+    }
+
+    if (!allRows.length) {
+      var counterEmpty = KM.$('matrixSearchCounter');
+      if (counterEmpty) counterEmpty.textContent = '0/0';
       container.innerHTML = '<div class="text-center py-14 text-zinc-400 text-xs">No matrix entries yet. Open a PDF and click <strong class="text-indigo-300">1-Click Auto Matrix</strong> or <strong class="text-indigo-300">Extract All Open Papers</strong>.</div>';
+      return;
+    }
+
+    var rowsWithOrigIdx = allRows.map(function (r, idx) { return { row: r, origIdx: idx }; });
+    if (qLower && KM.state.matrixFilterOnly) {
+      rowsWithOrigIdx = rowsWithOrigIdx.filter(function (item) { return rowMatchesQuery(item.row, qLower); });
+    }
+
+    if (!rowsWithOrigIdx.length) {
+      var counterNone = KM.$('matrixSearchCounter');
+      if (counterNone) counterNone.textContent = '0/0';
+      container.innerHTML = '<div class="text-center py-14 text-zinc-400 text-xs">No studies match "<strong class="text-amber-300">' + KM.escapeHtml(q) + '</strong>". Clear the search box or uncheck <em>Filter matching rows only</em>.</div>';
       return;
     }
 
@@ -890,22 +976,27 @@
         '</div>';
     }
 
-    rows.forEach(function (r, rowIdx) {
+    rowsWithOrigIdx.forEach(function (item) {
+      var r = item.row;
+      var rowIdx = item.origIdx;
       currentRow = r;
       currentRowIdx = rowIdx;
-      var bibHtml = '<div contenteditable="true" data-edit-paper="' + KM.escapeHtml(r.paperId) + '" data-edit-field="authors" class="font-bold text-indigo-300 text-xs leading-snug rounded px-1 -mx-1 focus:bg-zinc-800 focus:outline-none">' + KM.escapeHtml(r.authors) + '</div>' +
-        '<div contenteditable="true" data-edit-paper="' + KM.escapeHtml(r.paperId) + '" data-edit-field="title" class="text-[11px] text-zinc-300 mt-1 leading-snug rounded px-1 -mx-1 focus:bg-zinc-800 focus:outline-none">' + KM.escapeHtml(r.title) + '</div>';
+      var newestPill = rowIdx === 0
+        ? '<span class="ml-1.5 px-1.5 py-0.2 rounded bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 text-[9px] font-extrabold uppercase tracking-wider">Latest</span>'
+        : '<span class="ml-1.5 text-[9.5px] font-mono text-zinc-500">#' + (rowIdx + 1) + '</span>';
+      var bibHtml = '<div contenteditable="true" data-edit-paper="' + KM.escapeHtml(r.paperId) + '" data-edit-field="authors" class="font-bold text-indigo-300 text-xs leading-snug rounded px-1 -mx-1 focus:bg-zinc-800 focus:outline-none">' + highlightSearchTermsInHtml(KM.escapeHtml(r.authors), q) + '</div>' +
+        '<div contenteditable="true" data-edit-paper="' + KM.escapeHtml(r.paperId) + '" data-edit-field="title" class="text-[11px] text-zinc-300 mt-1 leading-snug rounded px-1 -mx-1 focus:bg-zinc-800 focus:outline-none">' + highlightSearchTermsInHtml(KM.escapeHtml(r.title), q) + '</div>';
       if (r.journal) {
-        bibHtml += '<div class="text-[10px] text-zinc-400 mt-1 italic">' + KM.escapeHtml(r.journal) + '</div>';
+        bibHtml += '<div class="text-[10px] text-zinc-400 mt-1 italic">' + highlightSearchTermsInHtml(KM.escapeHtml(r.journal), q) + '</div>';
       }
       if (r.doi) {
-        bibHtml += '<div class="text-[10px] text-sky-400 mt-0.5 truncate" title="' + KM.escapeHtml(r.doi) + '">DOI: ' + KM.escapeHtml(r.doi) + '</div>';
+        bibHtml += '<div class="text-[10px] text-sky-400 mt-0.5 truncate" title="' + KM.escapeHtml(r.doi) + '">DOI: ' + highlightSearchTermsInHtml(KM.escapeHtml(r.doi), q) + '</div>';
       }
 
-      html += '<tr class="align-top hover:bg-[#22222a] transition">' +
+      html += '<tr data-matrix-row-id="' + KM.escapeHtml(r.paperId || ('row_' + rowIdx)) + '" class="align-top hover:bg-[#22222a] transition">' +
         '<td class="py-4 px-3.5">' +
-          '<div class="mb-2.5"><div class="text-[10px] font-bold uppercase tracking-wider text-indigo-400 mb-0.5">Bibliographic Info</div>' + bibHtml + '</div>' +
-          subBlock(r.paperId, 'settingPopulation', 'Setting / Population', 'text-zinc-400', formatMatrixCell(r.settingPopulation, r.paperId)) +
+          '<div class="mb-2.5"><div class="text-[10px] font-bold uppercase tracking-wider text-indigo-400 mb-0.5 flex items-center"><span>Bibliographic Info</span>' + newestPill + '</div>' + bibHtml + '</div>' +
+          subBlock(r.paperId, 'settingPopulation', 'Setting / Population', 'text-zinc-400', highlightSearchTermsInHtml(formatMatrixCell(r.settingPopulation, r.paperId), q)) +
           '<div class="mt-2 flex flex-wrap items-center gap-1.5">' +
             (KM.state.papers.some(function (p) { return p.id === r.paperId; })
               ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-semibold"><i class="ph-bold ph-check"></i> ' + (r.linkedCount || 0) + ' PDF links active</span>'
@@ -915,26 +1006,32 @@
           '</div>' +
         '</td>' +
         '<td class="py-4 px-3.5">' +
-          subBlock(r.paperId, 'problemObjective', 'Research Problem &amp; Question', 'text-amber-300', formatMatrixCell(r.problemObjective, r.paperId)) +
-          subBlock(r.paperId, 'theoreticalFramework', 'Theoretical Framework', 'text-amber-500/80', formatMatrixCell(r.theoreticalFramework, r.paperId)) +
+          subBlock(r.paperId, 'problemObjective', 'Research Problem &amp; Question', 'text-amber-300', highlightSearchTermsInHtml(formatMatrixCell(r.problemObjective, r.paperId), q)) +
+          subBlock(r.paperId, 'theoreticalFramework', 'Theoretical Framework', 'text-amber-500/80', highlightSearchTermsInHtml(formatMatrixCell(r.theoreticalFramework, r.paperId), q)) +
         '</td>' +
         '<td class="py-4 px-3.5">' +
-          subBlock(r.paperId, 'studyDesign', 'Study Design', 'text-sky-300', formatMatrixCell(r.studyDesign, r.paperId)) +
-          subBlock(r.paperId, 'dataAnalysis', 'Data Collection &amp; Analysis', 'text-sky-500/80', formatMatrixCell(r.dataAnalysis, r.paperId)) +
+          subBlock(r.paperId, 'studyDesign', 'Study Design', 'text-sky-300', highlightSearchTermsInHtml(formatMatrixCell(r.studyDesign, r.paperId), q)) +
+          subBlock(r.paperId, 'dataAnalysis', 'Data Collection &amp; Analysis', 'text-sky-500/80', highlightSearchTermsInHtml(formatMatrixCell(r.dataAnalysis, r.paperId), q)) +
         '</td>' +
         '<td class="py-4 px-3.5">' +
-          subBlock(r.paperId, 'mainResults', 'Main Results', 'text-emerald-300', formatMatrixCell(r.mainResults, r.paperId)) +
-          subBlock(r.paperId, 'conclusions', 'Authors\' Conclusions', 'text-emerald-500/80', formatMatrixCell(r.conclusions, r.paperId)) +
+          subBlock(r.paperId, 'mainResults', 'Main Results', 'text-emerald-300', highlightSearchTermsInHtml(formatMatrixCell(r.mainResults, r.paperId), q)) +
+          subBlock(r.paperId, 'conclusions', 'Authors\' Conclusions', 'text-emerald-500/80', highlightSearchTermsInHtml(formatMatrixCell(r.conclusions, r.paperId), q)) +
         '</td>' +
         '<td class="py-4 px-3.5">' +
-          subBlock(r.paperId, 'strengthsLimitations', 'Strengths &amp; Limitations', 'text-rose-300', formatMatrixCell(r.strengthsLimitations, r.paperId)) +
-          subBlock(r.paperId, 'connectionRelevance', 'Connection &amp; Relevance', 'text-purple-400', formatMatrixCell(r.connectionRelevance, r.paperId)) +
+          subBlock(r.paperId, 'strengthsLimitations', 'Strengths &amp; Limitations', 'text-rose-300', highlightSearchTermsInHtml(formatMatrixCell(r.strengthsLimitations, r.paperId), q)) +
+          subBlock(r.paperId, 'connectionRelevance', 'Connection &amp; Relevance', 'text-purple-400', highlightSearchTermsInHtml(formatMatrixCell(r.connectionRelevance, r.paperId), q)) +
         '</td>' +
         '</tr>';
     });
 
     html += '</tbody></table>';
     container.innerHTML = html;
+    if (q) {
+      jumpToMatrixMatch(0);
+    } else {
+      var cntReset = KM.$('matrixSearchCounter');
+      if (cntReset) cntReset.textContent = '0/0';
+    }
 
     container.querySelectorAll('[data-review-paper]').forEach(function (btn) {
       btn.addEventListener('click', function () { toggleFieldReview(btn.dataset.reviewPaper, btn.dataset.reviewField); });
@@ -1496,7 +1593,7 @@
   }
 
   async function checkForAppUpdates(silent) {
-    var localVer = window.KM_APP_VERSION || '33.0';
+    var localVer = window.KM_APP_VERSION || '34.2';
     var isDesktopFile = window.location.protocol === 'file:';
     var subEl = KM.$('updateVersionSubtitle');
     var titleEl = KM.$('updateStatusTitle');
@@ -1788,6 +1885,49 @@
       }
       renderMatrixTable();
       KM.showToast('Completed batch extraction for ' + KM.state.papers.length + ' paper(s)!', 'success');
+    });
+
+    KM.on('matrixSearchInput', 'input', function (e) {
+      KM.state.matrixSearchQuery = e.target.value;
+      renderMatrixTable();
+    });
+    KM.on('matrixSearchInput', 'keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        jumpToMatrixMatch(KM.state.matrixMatchIndex + (e.shiftKey ? -1 : 1));
+      } else if (e.key === 'Escape') {
+        KM.state.matrixSearchQuery = '';
+        e.target.value = '';
+        renderMatrixTable();
+      }
+    });
+    KM.on('clearMatrixSearchBtn', 'click', function () {
+      KM.state.matrixSearchQuery = '';
+      var inp = KM.$('matrixSearchInput');
+      if (inp) { inp.value = ''; inp.focus(); }
+      renderMatrixTable();
+    });
+    KM.on('matrixSearchNextBtn', 'click', function () {
+      jumpToMatrixMatch(KM.state.matrixMatchIndex + 1);
+    });
+    KM.on('matrixSearchPrevBtn', 'click', function () {
+      jumpToMatrixMatch(KM.state.matrixMatchIndex - 1);
+    });
+    KM.on('matrixFilterOnlyMatches', 'change', function (e) {
+      KM.state.matrixFilterOnly = Boolean(e.target.checked);
+      renderMatrixTable();
+    });
+    KM.on('matrixStudyJumpSelect', 'change', function (e) {
+      var targetId = e.target.value;
+      if (!targetId) return;
+      var container = KM.$('matrixTableContainer');
+      if (!container) return;
+      var tr = container.querySelector('tr[data-matrix-row-id="' + CSS.escape(targetId) + '"]');
+      if (tr) {
+        tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        tr.classList.add('km-matrix-row-flash');
+        setTimeout(function () { tr.classList.remove('km-matrix-row-flash'); }, 1500);
+      }
     });
 
     KM.on('synthesizeCrossPaperBtn', 'click', runCrossPaperSynthesis);
