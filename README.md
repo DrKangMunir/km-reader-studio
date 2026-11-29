@@ -40,7 +40,11 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
 
 ## Changelog
 
-* **v34.0 (Latest):**
+* **v34.6 (Latest):**
+  * **Column-Aware Highlights:** Each page's real column gaps are now detected (any width or number), so a narrow sidebar beside the abstract (for example the BMJ Open "To cite" and "Prepublication history" panel) is read as its own column and no longer merges into abstract sentences or their highlights. Titles and full-width lines are read across the page, and quote marks, dashes and superscript numbers keep their printed place. Pages with no clear gap (wide tables) keep the earlier half-page reading. Re-run 1-Click Auto Matrix on papers extracted before v34.6.
+* **v34.5:**
+  * **Exact Highlight Boxes:** Auto Matrix highlights now start and end on the sentence's own characters instead of covering whole PDF text runs, so words from the previous or next sentence on the same line are no longer highlighted. Box height comes from the font's ascent and descent, and positions use the PDF page's own coordinates (offset or rotated pages). Re-run 1-Click Auto Matrix on papers extracted before v34.5 to refresh their boxes.
+* **v34.0:**
   * **Newest Matrix Rows at the Top:** Newly extracted or updated papers now appear at row `#1` (`Latest`) at the top of the Literature Review Synthesis Matrix.
   * **Matrix Search & Study Navigation:** Added an inline search bar (`Search matrix...` with live yellow match highlighting, `Enter`/`Shift+Enter` or Next/Prev arrows, and a *Filter matching rows only* toggle) plus a **Jump to study** dropdown selector.
 * **v33.0:**

@@ -1,7 +1,7 @@
 {
-  "version": "34.4",
-  "releaseTag": "v34.4.0",
-  "updatedAt": "2026-11-29",
+  "version": "34.6",
+  "releaseTag": "v34.6.0",
+  "updatedAt": "2026-11-30",
   "downloadUrl": "https://github.com/DrKangMunir/km-reader-studio/releases/latest",
-  "notes": "Upgraded Literature Matrix storage to IndexedDB (hundreds of MB capacity) with automatic localStorage migration so large multi-paper reviews never hit browser storage limits."
+  "notes": "Column-aware highlights: sidebars and narrow columns beside the abstract (e.g. BMJ Open 'To cite' panel) are read as their own column, so they no longer merge into abstract sentences; quote marks, dashes and superscripts stay in place. Builds on v34.5 exact highlight boxes."
 }

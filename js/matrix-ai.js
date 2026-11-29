@@ -1594,7 +1594,7 @@
   }
 
   async function checkForAppUpdates(silent) {
-    var localVer = window.KM_APP_VERSION || '34.4';
+    var localVer = window.KM_APP_VERSION || '34.6';
     var isDesktopFile = window.location.protocol === 'file:';
     var subEl = KM.$('updateVersionSubtitle');
     var titleEl = KM.$('updateStatusTitle');

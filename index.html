@@ -25,7 +25,7 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   
   <!-- Custom Dark Slate & Optical Layer Styles -->
-  <link rel="stylesheet" href="styles.css?v=34.4" />
+  <link rel="stylesheet" href="styles.css?v=34.6" />
 </head>
 <body class="flex flex-col h-[100dvh] w-screen bg-[#111114] text-zinc-100 select-none overflow-hidden">
 
@@ -62,7 +62,7 @@
 
     <!-- Right: Update Pill, Privacy/About, Gemini Status Pill & Ask AI Assistant Toggle -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v34.4)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
+      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v34.6)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
         <i class="ph-bold ph-arrows-clockwise"></i>
         <span id="updateBtnLabel" class="hidden md:inline">Update</span>
         <span id="updateAvailableDot" class="hidden w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#111114] absolute -top-0.5 -right-0.5"></span>
@@ -601,7 +601,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">About &amp; Data Privacy</h3>
-            <p class="text-[11px] text-zinc-400">KM-Reader Studio v34 — Local-First Research Workspace</p>
+            <p class="text-[11px] text-zinc-400">KM-Reader Studio v34.6 — Local-First Research Workspace</p>
           </div>
         </div>
         <button id="closePrivacyModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -705,7 +705,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">KM-Reader Studio — App Updates</h3>
-            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v34.4</p>
+            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v34.6</p>
           </div>
         </div>
         <button id="closeUpdateModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -762,8 +762,8 @@
   <!-- Modular Scripts -->
   <script src="js/security-lock.js"></script>
   <script src="js/installers.js"></script>
-  <script src="js/pdf-engine.js?v=34.4"></script>
-  <script src="js/matrix-ai.js?v=34.4"></script>
+  <script src="js/pdf-engine.js?v=34.6"></script>
+  <script src="js/matrix-ai.js?v=34.6"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', function () {

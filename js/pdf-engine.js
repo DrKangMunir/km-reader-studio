@@ -786,7 +786,7 @@
   }
 
   // ==================== INDEXED SENTENCE ANCHORING ([S001]..[S999]) ====================
-  function groupItemsIntoLineRects(spanItems) {
+  function groupItemsIntoLineRects(spanItems, precise) {
     if (!spanItems || !spanItems.length) return [];
     var sorted = spanItems.slice().sort(function (a, b) {
       if (Math.abs(a.yPct - b.yPct) > 0.008) return a.yPct - b.yPct;
@@ -813,18 +813,19 @@
           xPct: it.xPct,
           yPct: it.yPct,
           wPct: it.wPct,
-          hPct: Math.max(0.014, it.hPct),
+          hPct: precise ? Math.max(0.006, it.hPct) : Math.max(0.014, it.hPct),
           col: it.col
         });
       }
     });
 
+    var padX = precise ? 0.0012 : 0.003, padY = precise ? 0.0008 : 0.002;   // v35: tighter padding for exact boxes
     return lines.map(function (ln) {
       return {
-        xPct: Math.max(0, ln.xPct - 0.003),
-        yPct: Math.max(0, ln.yPct - 0.002),
-        wPct: Math.min(1, ln.wPct + 0.006),
-        hPct: Math.min(1, ln.hPct + 0.004)
+        xPct: Math.max(0, ln.xPct - padX),
+        yPct: Math.max(0, ln.yPct - padY),
+        wPct: Math.min(1, ln.wPct + padX * 2),
+        hPct: Math.min(1, ln.hPct + padY * 2)
       };
     });
   }
@@ -868,14 +869,32 @@
       var leftCount = 0;
       var rightCount = 0;
 
+      var exactBoxes = KM.state.exactHighlightBoxes !== false;   // v35: precise highlight geometry (switch kept for comparison)
       tc.items.forEach(function (item) {
         var str = String(item.str || '');
         if (!str.trim()) return;
         var tx = item.transform;
-        var x = tx[4];
-        var fontH = Math.max(8, Math.hypot(tx[2], tx[3]) || Math.abs(tx[0]) || 10);
-        var yTop = pageH - tx[5] - fontH * 0.85;
-        var w = Math.max(4, item.width || str.length * fontH * 0.5);
+        var x, yTop, fontH, boxH, w, baseY;
+        if (exactBoxes && window.pdfjsLib && pdfjsLib.Util) {
+          // page coordinates through the viewport (handles page offsets and rotation), height from the font's ascent/descent
+          var vt = pdfjsLib.Util.transform(viewport.transform, tx);
+          var st = (tc.styles && tc.styles[item.fontName]) || {};
+          var asc = (st.ascent > 0.3 && st.ascent < 1.3) ? st.ascent : 0.8;
+          var desc = (st.descent < 0 && st.descent > -0.6) ? st.descent : -0.2;
+          fontH = Math.hypot(vt[2], vt[3]) || Math.hypot(tx[2], tx[3]) || 10;
+          x = vt[4];
+          baseY = vt[5];
+          yTop = baseY - fontH * asc;
+          boxH = fontH * (asc - desc);
+          w = Math.max(1, (item.width || str.length * fontH * 0.5) * viewport.scale);
+        } else {
+          x = tx[4];
+          fontH = Math.max(8, Math.hypot(tx[2], tx[3]) || Math.abs(tx[0]) || 10);
+          baseY = pageH - tx[5];
+          yTop = baseY - fontH * 0.85;
+          boxH = fontH * 1.15;
+          w = Math.max(4, item.width || str.length * fontH * 0.5);
+        }
 
         if (w < pageW * 0.48) {
           if (x + w * 0.5 < midX) leftCount++;
@@ -887,13 +906,15 @@
           x: x,
           y: yTop,
           w: w,
-          h: fontH * 1.15,
+          h: boxH,
           xPct: Math.max(0, x / pageW),
           yPct: Math.max(0, yTop / pageH),
           wPct: Math.min(1, w / pageW),
-          hPct: Math.min(1, (fontH * 1.15) / pageH),
+          hPct: Math.min(1, boxH / pageH),
           col: 0,
-          fh: fontH
+          fh: fontH,
+          base: baseY,
+          fontFamily: ((tc.styles && tc.styles[item.fontName]) || {}).fontFamily || 'sans-serif'
         });
       });
 
@@ -908,35 +929,139 @@
         it.heading = hm ? sectionName(hm[1]) : null;
       });
 
-      var isTwoCol = leftCount >= 14 && rightCount >= 14;
-      var twoColStartY = pageH;
-      if (isTwoCol) {
+      // v35: visual lines. Runs whose baselines are within 40% of the font size belong to one line, so raised
+      // reference numbers, quote marks and dashes stay where they are printed.
+      var vLines = [];
+      rawItems.slice().sort(function (a, b) { return a.base - b.base || a.x - b.x; }).forEach(function (it) {
+        var ln = vLines.length ? vLines[vLines.length - 1] : null;
+        if (ln && it.base - ln.base <= Math.max(2.5, 0.4 * Math.max(ln.fh, it.fh))) { ln.items.push(it); ln.fh = Math.max(ln.fh, it.fh); }
+        else vLines.push({ base: it.base, fh: it.fh, items: [it] });
+      });
+      vLines.forEach(function (ln, li) { ln.items.forEach(function (it) { it.lineIdx = li; }); });
+      var halfPageLayout = function () {
+        // original layout: two equal halves split at the page centre
+        var isTwoCol = leftCount >= 14 && rightCount >= 14;
+        var twoColStartY = pageH;
+        if (isTwoCol) {
+          rawItems.forEach(function (it) {
+            if (it.w < pageW * 0.46 && it.x > midX * 0.92 && it.y < twoColStartY) {
+              twoColStartY = it.y;
+            }
+          });
+        }
         rawItems.forEach(function (it) {
-          if (it.w < pageW * 0.46 && it.x > midX * 0.92 && it.y < twoColStartY) {
-            twoColStartY = it.y;
+          if (isTwoCol && it.y >= twoColStartY - 8) {
+            it.col = (it.x + Math.min(it.w, pageW * 0.45) * 0.5) < midX ? 0 : 1;
+          } else {
+            it.col = 0;
           }
         });
-      }
-
-      rawItems.forEach(function (it) {
-        if (isTwoCol && it.y >= twoColStartY - 8) {
-          it.col = (it.x + Math.min(it.w, pageW * 0.45) * 0.5) < midX ? 0 : 1;
-        } else {
-          it.col = 0;
+        rawItems.sort(function (a, b) {
+          if (a.col !== b.col) return a.col - b.col;
+          if (exactBoxes ? a.lineIdx !== b.lineIdx : Math.abs(a.y - b.y) > 4.5) return exactBoxes ? a.lineIdx - b.lineIdx : a.y - b.y;
+          return a.x - b.x;
+        });
+      };
+      if (!exactBoxes) {
+        halfPageLayout();
+      } else {
+        // v35: find real column gaps (vertical bands no text run crosses), of any width and in any number,
+        // e.g. a narrow sidebar beside the abstract, or two or three body columns. Read each column top to bottom;
+        // a text run that crosses a gap (title, full-width table) starts a new band of the page.
+        var NB = 200, binW = pageW / NB;
+        // Group runs into visual lines. A line that runs continuously across more than 45% of the page (a title, a
+        // full-width abstract, even when stored as several short runs) is left out, so it cannot hide a column gap.
+        // A line with a clear break in it (two column lines side by side) is kept.
+        var continuousWide = new Set();
+        vLines.forEach(function (ln) {
+          var its = ln.items.slice().sort(function (a, b) { return a.x - b.x; });
+          var x0 = its[0].x, x1 = x0, broken = false;
+          its.forEach(function (it, k) {
+            if (k > 0 && it.x - x1 > pageW * 0.015) broken = true;
+            x1 = Math.max(x1, it.x + it.w);
+          });
+          if (!broken && x1 - x0 > pageW * 0.45) its.forEach(function (it) { continuousWide.add(it); it.lineX0 = x0; it.lineX1 = x1; });
+        });
+        var narrow = rawItems.filter(function (it) { return it.w < pageW * 0.45 && !continuousWide.has(it); });
+        var cover = new Array(NB).fill(0);
+        narrow.forEach(function (it) {
+          var b0 = Math.max(0, Math.floor(it.x / binW)), b1 = Math.min(NB - 1, Math.floor((it.x + it.w) / binW));
+          for (var bb = b0; bb <= b1; bb++) cover[bb]++;
+        });
+        // allow a few runs to cross a gap (a title or author line, the footer), relative to how dense the columns are
+        var occupied = cover.filter(function (c) { return c > 0; }).sort(function (a, b) { return a - b; });
+        var medCover = occupied.length ? occupied[Math.floor(occupied.length / 2)] : 0;
+        var tol = Math.max(2, Math.floor(medCover * 0.15));
+        var ySpan = function (arr) {
+          if (arr.length < 2) return 0;
+          var ys = arr.map(function (it) { return it.y; });
+          return Math.max.apply(null, ys) - Math.min.apply(null, ys);
+        };
+        var gutters = [];
+        var gb = Math.floor(NB * 0.08);
+        while (gb < Math.floor(NB * 0.92)) {
+          if (cover[gb] <= tol) {
+            var ge = gb;
+            while (ge + 1 < Math.floor(NB * 0.92) && cover[ge + 1] <= tol) ge++;
+            var gx0 = gb * binW, gx1 = (ge + 1) * binW;
+            if (gx1 - gx0 >= pageW * 0.01) {
+              var lefts = narrow.filter(function (it) { return it.x + it.w <= gx0 + 1; });
+              var rights = narrow.filter(function (it) { return it.x >= gx1 - 1; });
+              if (lefts.length >= 8 && rights.length >= 8 && ySpan(lefts) > pageH * 0.2 && ySpan(rights) > pageH * 0.2) {
+                gutters.push({ x0: gx0, x1: gx1 });
+              }
+            }
+            gb = ge + 1;
+          } else {
+            gb++;
+          }
         }
-      });
-
-      rawItems.sort(function (a, b) {
-        if (a.col !== b.col) return a.col - b.col;
-        if (Math.abs(a.y - b.y) > 4.5) return a.y - b.y;
-        return a.x - b.x;
-      });
+        if (!gutters.length) {
+          halfPageLayout();   // no clear column gap (e.g. a table runs across it): keep the earlier half-page reading
+        } else {
+        var spanners = [];
+        rawItems.forEach(function (it) {
+          var c = 0, span = false;
+          // a run that belongs to a continuous full-width line is measured by the whole line, not by itself
+          var sx0 = continuousWide.has(it) ? it.lineX0 : it.x;
+          var sx1 = continuousWide.has(it) ? it.lineX1 : it.x + it.w;
+          for (var g = 0; g < gutters.length; g++) {
+            if (sx1 <= gutters[g].x1 + 1) break;                 // ends before this gap: column c
+            if (sx0 < gutters[g].x0 - 1) { span = true; break; }  // starts before the gap and runs across it
+            c++;
+          }
+          it.span = span;
+          it.colIdx = c;
+          if (span) spanners.push(it);
+        });
+        // bands follow visual lines (not each run's top edge, which shifts with the font's ascent for quote marks
+        // and dashes set in another font)
+        var spanLines = [];
+        spanners.forEach(function (it) { if (spanLines.indexOf(it.lineIdx) < 0) spanLines.push(it.lineIdx); });
+        spanLines.sort(function (a, b) { return a - b; });
+        spanners.forEach(function (it) { it.band = 2 * spanLines.indexOf(it.lineIdx) + 1; it.col = 100; });   // one label, so a full-width paragraph still reads as running text
+        rawItems.forEach(function (it) {
+          if (it.span) return;
+          var above = 0;
+          for (var s = 0; s < spanLines.length; s++) { if (spanLines[s] < it.lineIdx) above = s + 1; else break; }
+          it.band = 2 * above;
+          it.col = it.colIdx;
+        });
+        rawItems.sort(function (a, b) {
+          if (a.band !== b.band) return a.band - b.band;
+          if (a.col !== b.col) return a.col - b.col;
+          if (a.lineIdx !== b.lineIdx) return a.lineIdx - b.lineIdx;   // same visual line (quotes, dashes, superscripts stay in place)
+          return a.x - b.x;
+        });
+        }
+      }
       rawItems.forEach(function (it, idx) { it.idx = idx; });
       var pageStartSection = currentSection;
       var headingMarks = [];
 
       var fullText = '';
       var charToItem = [];
+      var charPos = [];   // v35: position of each fullText character inside its text item (-1 for added spaces/breaks)
       var prevIt = null;
       var covered = new Set();   // text items already inside a registered sentence (v23)
       var markCovered = function (arr) { arr.forEach(function (x) { covered.add(x); }); };
@@ -947,17 +1072,22 @@
         if (bigJump && fullText.length > 0) {
           fullText += '\n';
           charToItem.push(it);
+          charPos.push(-1);
         } else if (fullText.endsWith('-') && /^[a-z]/.test(clean)) {
           fullText = fullText.slice(0, -1);
           charToItem.pop();
+          charPos.pop();
         } else if (fullText.length > 0 && !fullText.endsWith(' ') && !fullText.endsWith('\n')) {
           fullText += ' ';
           charToItem.push(it);
+          charPos.push(-1);
         }
         if (it.heading) headingMarks.push({ pos: fullText.length, idx: it.idx, section: it.heading });
+        it.clean = clean;
         for (var c = 0; c < clean.length; c++) {
           fullText += clean[c];
           charToItem.push(it);
+          charPos.push(c);
         }
         prevIt = it;
       });
@@ -965,6 +1095,48 @@
       if (pageNum === 1) {
         page1RawText = fullText;
       }
+
+      // v35: boxes that cover only the characters of the sentence, not the whole text piece it shares with its neighbours
+      var measureCtx = KM._measureCtx || (KM._measureCtx = document.createElement('canvas').getContext('2d'));
+      var cumWidths = function (it) {
+        if (it.cum) return it.cum;
+        measureCtx.font = '100px ' + (/serif/i.test(it.fontFamily) && !/sans/i.test(it.fontFamily) ? 'serif' : /mono/i.test(it.fontFamily) ? 'monospace' : 'sans-serif');
+        var cum = [0];
+        for (var k = 0; k < it.clean.length; k++) cum.push(cum[k] + (measureCtx.measureText(it.clean[k]).width || 50));
+        it.cum = cum;
+        return cum;
+      };
+      var rangeRects = function (a, b) {
+        if (!exactBoxes) {
+          var whole = [];
+          for (var q = a; q <= b; q++) { if (charToItem[q] && whole.indexOf(charToItem[q]) === -1) whole.push(charToItem[q]); }
+          return groupItemsIntoLineRects(whole);
+        }
+        var spans = new Map();
+        for (var p = a; p <= b; p++) {
+          var itm = charToItem[p];
+          var cp = charPos[p];
+          if (!itm || cp < 0) continue;
+          var sp = spans.get(itm);
+          if (!sp) spans.set(itm, { lo: cp, hi: cp });
+          else { if (cp < sp.lo) sp.lo = cp; if (cp > sp.hi) sp.hi = cp; }
+        }
+        var pieces = [];
+        spans.forEach(function (sp, itm) {
+          var n = itm.clean.length;
+          var hi = sp.hi;
+          if (hi === n - 2 && itm.clean[n - 1] === '-') hi = n - 1;   // keep the line-end hyphen of a split word
+          while (sp.lo <= hi && itm.clean[sp.lo] === ' ') sp.lo++;
+          while (hi >= sp.lo && itm.clean[hi] === ' ') hi--;
+          if (hi < sp.lo) return;
+          var cum = cumWidths(itm);
+          var total = cum[n] || 1;
+          var x0 = itm.x + itm.w * (cum[sp.lo] / total);
+          var x1 = itm.x + itm.w * (cum[hi + 1] / total);
+          pieces.push({ xPct: Math.max(0, x0 / pageW), yPct: itm.yPct, wPct: Math.max(0, (x1 - x0) / pageW), hPct: itm.hPct, col: itm.col });
+        });
+        return groupItemsIntoLineRects(pieces, true);
+      };
 
       var sectionAtPos = function (pos) { var sec = pageStartSection; headingMarks.forEach(function (m) { if (m.pos <= pos) sec = m.section; }); return sec; };
       var sectionAtIdx = function (idx) { var sec = pageStartSection; headingMarks.forEach(function (m) { if (m.idx <= idx) sec = m.section; }); return sec; };
@@ -1007,7 +1179,7 @@
             for (var sIdx = start; sIdx < i; sIdx++) {
               if (charToItem[sIdx] && sMatched.indexOf(charToItem[sIdx]) === -1) sMatched.push(charToItem[sIdx]);
             }
-            var sRects = groupItemsIntoLineRects(sMatched);
+            var sRects = rangeRects(start, i - 1);
             if (sRects.length) {
               var segId = 'S' + String(seq++).padStart(3, '0');
               addEntry(segId, seg, sMatched, sRects, start);
@@ -1054,7 +1226,7 @@
                 }
               }
 
-              var rects = groupItemsIntoLineRects(matchedSet);
+              var rects = rangeRects(startIdx, endIdx);
               if (rects.length) {
                 var sId = 'S' + String(seq++).padStart(3, '0');
                 addEntry(sId, rawSent, matchedSet, rects, startIdx);
@@ -1085,7 +1257,7 @@
               remMatched.push(rItem);
             }
           }
-          var remRects = groupItemsIntoLineRects(remMatched);
+          var remRects = rangeRects(remStart, remEnd);
           if (remRects.length) {
             var rId = 'S' + String(seq++).padStart(3, '0');
             addEntry(rId, remSent, remMatched, remRects, remStart);
@@ -1111,7 +1283,7 @@
         var txt = ln.items.map(function (x) { return x.rawText.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(' ').trim();
         if (txt.length < 3 || txt.length > 600 || !/\d/.test(txt)) return;
         if (/^\d{1,4}$/.test(txt)) return;   // bare page numbers
-        var lRects = groupItemsIntoLineRects(ln.items);
+        var lRects = groupItemsIntoLineRects(ln.items, exactBoxes);
         if (!lRects.length) return;
         var tId = 'S' + String(seq++).padStart(3, '0');
         addEntry(tId, txt, ln.items, lRects, 0, 'line');
