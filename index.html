@@ -25,7 +25,7 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   
   <!-- Custom Dark Slate & Optical Layer Styles -->
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <link rel="stylesheet" href="styles.css?v=34.2" />
 </head>
 <body class="flex flex-col h-[100dvh] w-screen bg-[#111114] text-zinc-100 select-none overflow-hidden">
 
@@ -62,7 +62,7 @@
 
     <!-- Right: Update Pill, Privacy/About, Gemini Status Pill & Ask AI Assistant Toggle -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v33.0)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
+      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v34.2)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
         <i class="ph-bold ph-arrows-clockwise"></i>
         <span id="updateBtnLabel" class="hidden md:inline">Update</span>
         <span id="updateAvailableDot" class="hidden w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#111114] absolute -top-0.5 -right-0.5"></span>
@@ -408,6 +408,38 @@
         <div id="crossPaperSynthesisContent" class="text-xs text-zinc-200 leading-relaxed space-y-2 ai-prose"></div>
       </div>
 
+      <!-- Matrix Search & Study Navigation Bar -->
+      <div class="px-5 py-2.5 border-b border-zinc-800/90 bg-[#15151a] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div class="flex items-center gap-1.5 bg-[#111115] border border-zinc-700/80 rounded-xl px-3 py-1.5 flex-1 min-w-[220px] max-w-md focus-within:border-indigo-500 transition">
+          <i class="ph-bold ph-magnifying-glass text-indigo-400 text-xs shrink-0"></i>
+          <input id="matrixSearchInput" type="text" placeholder="Search matrix (author, method, p-value, keyword)..." class="bg-transparent text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none w-full" />
+          <button id="clearMatrixSearchBtn" type="button" title="Clear search" class="hidden text-zinc-400 hover:text-white text-xs cursor-pointer shrink-0">
+            <i class="ph-bold ph-x"></i>
+          </button>
+          <span id="matrixSearchCounter" class="text-[10px] font-mono text-zinc-400 px-1.5 border-l border-zinc-800 shrink-0">0/0</span>
+          <button id="matrixSearchPrevBtn" type="button" title="Previous match" class="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer shrink-0">
+            <i class="ph-bold ph-caret-up text-xs"></i>
+          </button>
+          <button id="matrixSearchNextBtn" type="button" title="Next match" class="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer shrink-0">
+            <i class="ph-bold ph-caret-down text-xs"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer select-none">
+            <input id="matrixFilterOnlyMatches" type="checkbox" class="accent-indigo-500 rounded" />
+            <span>Filter matching rows only</span>
+          </label>
+          <div class="h-4 w-px bg-zinc-800 hidden sm:block"></div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-zinc-400 hidden sm:inline">Jump to study:</span>
+            <select id="matrixStudyJumpSelect" class="px-2.5 py-1.5 rounded-xl bg-[#111115] border border-zinc-700/80 text-xs text-zinc-200 max-w-[220px] focus:outline-none focus:border-indigo-500 cursor-pointer">
+              <option value="">All Studies (Newest First)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <div id="matrixTableContainer" class="flex-1 overflow-auto p-5 bg-[#18181d] select-text"></div>
     </div>
   </div>
@@ -561,7 +593,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">About &amp; Data Privacy</h3>
-            <p class="text-[11px] text-zinc-400">KM-Reader Studio v33 — Local-First Research Workspace</p>
+            <p class="text-[11px] text-zinc-400">KM-Reader Studio v34 — Local-First Research Workspace</p>
           </div>
         </div>
         <button id="closePrivacyModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -665,7 +697,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">KM-Reader Studio — App Updates</h3>
-            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v33.0</p>
+            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v34.2</p>
           </div>
         </div>
         <button id="closeUpdateModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -722,8 +754,8 @@
   <!-- Modular Scripts -->
   <script src="js/security-lock.js"></script>
   <script src="js/installers.js"></script>
-  <script src="js/pdf-engine.js?v=33"></script>
-  <script src="js/matrix-ai.js?v=33"></script>
+  <script src="js/pdf-engine.js?v=34.2"></script>
+  <script src="js/matrix-ai.js?v=34.2"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', function () {

@@ -40,7 +40,10 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
 
 ## Changelog
 
-* **v33.0 (Latest):**
+* **v34.0 (Latest):**
+  * **Newest Matrix Rows at the Top:** Newly extracted or updated papers now appear at row `#1` (`Latest`) at the top of the Literature Review Synthesis Matrix.
+  * **Matrix Search & Study Navigation:** Added an inline search bar (`Search matrix...` with live yellow match highlighting, `Enter`/`Shift+Enter` or Next/Prev arrows, and a *Filter matching rows only* toggle) plus a **Jump to study** dropdown selector.
+* **v33.0:**
   * **Fixed Windows `.bat` Ampersand (`&`) Bug:** Escaped `&` (`^&`) in `echo [2/4] Creating Desktop ^& Start Menu shortcuts...` so Windows `cmd.exe` no longer tries to execute `Start Menu` as a command.
 * **v32.0:**
   * **Top-Bar `Update` Button & HTTP 404 Fix:** Renamed the top-bar version pill to **`Update`** and updated the version checker to query GitHub Pages (`drkangmunir.github.io/km-reader-studio/version.json`) with `main`/`master` fallbacks so it never shows `HTTP 404`.

@@ -1,7 +1,7 @@
 {
-  "version": "33.0",
-  "releaseTag": "v33.0.0",
-  "updatedAt": "2026-11-28",
+  "version": "34.2",
+  "releaseTag": "v34.2.0",
+  "updatedAt": "2026-11-29",
   "downloadUrl": "https://github.com/DrKangMunir/km-reader-studio/releases/latest",
-  "notes": "Fixed unescaped '&' in Windows .bat echo line ('Desktop & Start Menu' parsed as '& Start Menu') and verified full launch."
+  "notes": "Fixed duplicate matching in Literature Matrix so distinct papers with shared or blank DOI prefixes never overwrite existing rows."
 }
