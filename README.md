@@ -11,7 +11,7 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
   👉 **[Open KM-Reader Studio Live](https://drkangmunir.github.io/km-reader-studio/)** *(Works on Windows, macOS, tablets & phones — installable via "Add to Home Screen")*
 
 * **Download Desktop App (Windows):**  
-  👉 **[Get KM-Reader Studio Desktop (.zip)](https://tally.so/r/gbG56P)** *(Unzip and double-click `Install-KM-Reader-Studio-Windows.bat` to create a Desktop shortcut)*
+  👉 **[Get KM-Reader Studio Desktop (.zip)](https://github.com/DrKangMunir/km-reader-studio/releases/latest)** *(Unzip and double-click `Install-KM-Reader-Studio-Windows.bat` to create a Desktop shortcut)*
 
 ---
 
@@ -77,6 +77,13 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
 * **v18.0:** Fixed Windows Desktop `.bat` shortcut URI encoding for usernames containing spaces (`C:\Users\First Last\...`).
 * **v17.0:** Added API-first 3-step visual onboarding on the home screen and an interactive **Guide (`?`)** walkthrough modal.
 * **v15.0:** Added Progressive Web App (**PWA**) support (`manifest.json` + Service Worker) for offline mobile/desktop home-screen installation and zero-cookie visitor analytics.
+
+---
+
+## Copyright & Credits
+
+* **Copyright © 2026 Kang Munir Studio.** All rights reserved.
+* **Contributor:** Dr Hafizah, Universiti Sains Malaysia (USM)
 
 ---
 

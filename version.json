@@ -1,7 +1,7 @@
 {
-  "version": "34.6",
-  "releaseTag": "v34.6.0",
-  "updatedAt": "2026-11-30",
+  "version": "36.0",
+  "releaseTag": "v36.0.0",
+  "updatedAt": "2026-12-01",
   "downloadUrl": "https://github.com/DrKangMunir/km-reader-studio/releases/latest",
-  "notes": "Column-aware highlights: sidebars and narrow columns beside the abstract (e.g. BMJ Open 'To cite' panel) are read as their own column, so they no longer merge into abstract sentences; quote marks, dashes and superscripts stay in place. Builds on v34.5 exact highlight boxes."
+  "notes": "Upgraded to v36.0: added a comprehensive User Guide & Complete Feature Reference modal covering all PDF, Matrix, Verification, AI, and Export features, plus Kang Munir Studio copyright and Dr Hafizah (USM) contributor credits."
 }

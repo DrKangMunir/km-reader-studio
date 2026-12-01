@@ -25,7 +25,7 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   
   <!-- Custom Dark Slate & Optical Layer Styles -->
-  <link rel="stylesheet" href="styles.css?v=34.6" />
+  <link rel="stylesheet" href="styles.css?v=36.0" />
 </head>
 <body class="flex flex-col h-[100dvh] w-screen bg-[#111114] text-zinc-100 select-none overflow-hidden">
 
@@ -62,7 +62,7 @@
 
     <!-- Right: Update Pill, Privacy/About, Gemini Status Pill & Ask AI Assistant Toggle -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v34.6)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
+      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v36.0)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
         <i class="ph-bold ph-arrows-clockwise"></i>
         <span id="updateBtnLabel" class="hidden md:inline">Update</span>
         <span id="updateAvailableDot" class="hidden w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#111114] absolute -top-0.5 -right-0.5"></span>
@@ -92,12 +92,22 @@
 
   <!-- ==================== UTILITY & SYNTHESIS TOOLBAR (#18181d) ==================== -->
   <div class="h-10 bg-[#18181d] border-b border-zinc-800/90 px-3 flex items-center justify-between gap-2 shrink-0 z-20 overflow-x-auto">
-    <!-- Left Actions: 1-Click Auto Matrix, Lit Matrix [N], Save PDF -->
-    <div class="flex items-center gap-2 shrink-0">
+    <!-- Left Actions: 1-Click Auto Matrix, Mode Switcher (Verbatim vs GLLME), Lit Matrix [N], Save PDF -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button id="autoMatrixBtn" type="button" onclick="window.runAutoMatrixForPaper && window.runAutoMatrixForPaper()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
         <i class="ph-fill ph-sparkle text-amber-300"></i>
         <span class="sm:hidden">Auto Matrix</span><span class="hidden sm:inline">1-Click Auto Matrix</span>
       </button>
+
+      <!-- Front-Toolbar Extraction Mode Switcher: Verbatim vs GLLME -->
+      <div id="extractionModeSwitchGroup" title="Switch Matrix Extraction Mode: Verbatim (exact PDF sentences) vs GLLME (Grounded LLM Extraction with polarity & causal verification)" class="inline-flex items-center bg-[#121216] border border-zinc-700/80 rounded-lg p-0.5 text-[11px] shrink-0">
+        <button id="modeVerbatimBtn" type="button" data-extract-mode="verbatim" class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-semibold transition cursor-pointer">
+          Verbatim
+        </button>
+        <button id="modeGllmeBtn" type="button" data-extract-mode="gllme" class="px-2 py-0.5 rounded-md text-zinc-400 hover:text-zinc-200 font-medium transition cursor-pointer">
+          GLLME
+        </button>
+      </div>
 
       <button id="openMatrixModalBtn" type="button" onclick="window.openMatrixModal && window.openMatrixModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#222228] hover:bg-zinc-700 text-zinc-100 text-xs font-semibold border border-zinc-700/80 transition cursor-pointer">
         <i class="ph-bold ph-table text-emerald-400"></i>
@@ -497,7 +507,7 @@
 
         <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#121216] border border-zinc-700 text-xs text-zinc-300 cursor-pointer">
           <input id="strictVerbatimToggle" type="checkbox" checked class="mt-0.5 accent-indigo-500" />
-          <span><strong class="text-zinc-100">Verbatim matrix (recommended)</strong><br>Matrix cells show only exact sentences copied from the PDF; the AI only chooses which sentences. Turn off to keep the AI's own wording: every number is then checked against the cited sentence, and anything not found in the PDF is marked <span class="unverified-chip">[!]</span>.</span>
+          <span><strong class="text-zinc-100">Verbatim matrix (recommended)</strong><br>Matrix cells show only exact sentences copied from the PDF; the AI only chooses which sentences. Turn off for Grounded Synthesis: every number, negation (not/no), and statistical/causal claim (significant/caused/reduced) is checked against the cited PDF sentence—unverified AI text is automatically blocked and replaced with the exact PDF quote.</span>
         </label>
 
         <div id="apiTestStatusBox" class="hidden p-2.5 rounded-xl text-xs border"></div>
@@ -543,50 +553,110 @@
     </div>
   </div>
 
-  <!-- ==================== QUICK START GUIDE MODAL (#quickGuideModal) ==================== -->
-  <div id="quickGuideModal" class="fixed inset-0 z-[96] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-[#18181d] border border-zinc-700/90 shadow-2xl overflow-hidden text-zinc-100">
-      <div class="px-5 py-4 border-b border-zinc-800 bg-[#121216] flex items-center justify-between">
+  <!-- ==================== COMPREHENSIVE USER GUIDE & FEATURE REFERENCE MODAL (#quickGuideModal) ==================== -->
+  <div id="quickGuideModal" class="fixed inset-0 z-[96] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#18181d] border border-zinc-700/90 shadow-2xl flex flex-col overflow-hidden text-zinc-100">
+      <div class="px-5 py-4 border-b border-zinc-800 bg-[#121216] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center">
-            <i class="ph-bold ph-compass"></i>
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center shrink-0">
+            <i class="ph-bold ph-book-open-text text-lg"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-white">How to Start — KM-Reader Studio</h3>
-            <p class="text-[11px] text-zinc-400">Set up your free AI engine first, then extract your Literature Matrix</p>
+            <h3 class="text-sm sm:text-base font-bold text-white">User Guide &amp; Complete Feature Reference</h3>
+            <p class="text-[11px] text-zinc-400">Everything KM-Reader Studio v36.0 can do for your literature review workflow</p>
           </div>
         </div>
         <button id="closeGuideModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
           <i class="ph-bold ph-x"></i>
         </button>
       </div>
-      <div class="p-5 space-y-3 text-xs text-zinc-300 leading-relaxed">
-        <div class="p-3 rounded-xl bg-[#121216] border border-amber-500/40">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="font-bold text-amber-300">Step 1 — Get &amp; Paste Your Free Gemini API Key</span>
+
+      <!-- Guide Section Navigation Pills -->
+      <div class="px-5 py-2.5 border-b border-zinc-800/90 bg-[#141418] flex items-center gap-1.5 overflow-x-auto shrink-0 text-[11px]">
+        <a href="#guideSecStart" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 font-semibold shrink-0 transition">1. Quick Start</a>
+        <a href="#guideSecMatrix" class="px-2.5 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/35 font-semibold shrink-0 transition">2. Auto Matrix &amp; Modes</a>
+        <a href="#guideSecPdfTools" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 font-semibold shrink-0 transition">3. Highlights &amp; Pin Numbers</a>
+        <a href="#guideSecVerify" class="px-2.5 py-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 font-semibold shrink-0 transition">4. Verify, Search &amp; Alternatives</a>
+        <a href="#guideSecAiExport" class="px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/35 font-semibold shrink-0 transition">5. AI Chat, Synthesis &amp; Exports</a>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-zinc-300 leading-relaxed select-text">
+        <!-- Section 1: Quick Start -->
+        <div id="guideSecStart" class="p-3.5 rounded-xl bg-[#121216] border border-amber-500/40 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-amber-300 text-xs flex items-center gap-1.5"><i class="ph-bold ph-rocket-launch"></i> 1. Getting Started in 3 Steps</span>
             <button type="button" onclick="document.getElementById('quickGuideModal').classList.add('hidden'); window.openApiSettingsModal && window.openApiSettingsModal();" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[11px] font-bold cursor-pointer">
-              Setup Key Now
+              Setup Free API Key
             </button>
           </div>
-          <p class="text-[11px] text-zinc-400">Click <strong class="text-zinc-200">Gemini 3.5</strong> in the top bar → click <strong class="text-indigo-300">Get Free API Key ↗</strong> on Google AI Studio → paste your key and click <strong class="text-zinc-200">Save Settings</strong>. (Stored locally in your browser only.)</p>
+          <ul class="list-disc pl-4 space-y-1 text-[11px] text-zinc-300">
+            <li><strong class="text-white">Connect Your Free Gemini Key:</strong> Click the model pill in the top bar (e.g., <strong class="text-amber-300">Gemini 3.5 Flash-Lite</strong>) → click <strong class="text-indigo-300">Get Free API Key ↗</strong> on Google AI Studio → paste your key and click <strong>Save Settings</strong>. (Stored locally in your browser only; offline deterministic extraction also works with zero API key.)</li>
+            <li><strong class="text-white">Load Multiple Research PDFs:</strong> Click <strong>+ Open PDF</strong> in the top bar to open one or several manuscripts in tabs, or click <strong>Sample Paper</strong> on the home screen to test immediately.</li>
+            <li><strong class="text-white">Auto-Save Workspace:</strong> Open PDFs, highlights, sticky notes, and your Literature Matrix are automatically saved to local <code class="text-zinc-200">IndexedDB</code> storage so your work restores when you reopen the app.</li>
+          </ul>
         </div>
-        <div class="p-3 rounded-xl bg-[#121216] border border-zinc-800">
-          <div class="font-bold text-indigo-300 mb-1">Step 2 — Open Your Academic PDFs</div>
-          <p class="text-[11px] text-zinc-400">Click <strong class="text-zinc-200">+ Open</strong> in the top bar to load one or multiple research PDFs, or try the built-in <strong class="text-zinc-200">Sample Paper</strong>.</p>
+
+        <!-- Section 2: Auto Matrix & Extraction Modes -->
+        <div id="guideSecMatrix" class="p-3.5 rounded-xl bg-[#121216] border border-zinc-800 space-y-2">
+          <div class="font-bold text-indigo-300 text-xs flex items-center gap-1.5"><i class="ph-bold ph-table"></i> 2. 1-Click Auto Matrix &amp; Extraction Modes</div>
+          <p class="text-[11px] text-zinc-400">Click <strong class="text-indigo-300">1-Click Auto Matrix</strong> (or <strong>Extract Open PDFs</strong> inside Lit Matrix) to extract a 5-pillar, 9-field structured table with clickable <span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-bold text-[10px]">[1]</span> jump-links back to the exact PDF sentence:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2.5 rounded-lg bg-[#18181d] border border-emerald-500/35">
+              <div class="font-bold text-emerald-300 mb-0.5">Verbatim Mode (Default — Zero Paraphrasing)</div>
+              <p class="text-zinc-400">Copies exact sentences directly from the PDF while AI selects the best matching evidence—eliminating paraphrasing drift or invented numbers.</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[#18181d] border border-indigo-500/35">
+              <div class="font-bold text-indigo-300 mb-0.5">GLLME Mode (Grounded LLM Synthesis)</div>
+              <p class="text-zinc-400">Synthesizes concise claims while programmatically verifying every number, negation (<em>not/no</em>), and causal/statistical term against the PDF—blocking unverified claims.</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-zinc-400"><strong class="text-zinc-200">Section &amp; Citation Guardrails:</strong> Automatically classifies sections (<em>Abstract, Introduction, Methods, Results, Discussion, Limitations, Conclusion</em>) and flags sentences citing prior studies (<code class="text-sky-300">cites other work</code>) so other authors' findings are never mixed up with the current paper's own results.</p>
         </div>
-        <div class="p-3 rounded-xl bg-[#121216] border border-zinc-800">
-          <div class="font-bold text-emerald-300 mb-1">Step 3 — Click "1-Click Auto Matrix" &amp; Verify [1]–[10]</div>
-          <p class="text-[11px] text-zinc-400">Press <strong class="text-indigo-300">Auto Matrix</strong> on the second toolbar to generate your 5-pillar synthesis table. Click any <span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-bold text-[10px]">[1]</span> badge to jump straight to the highlighted sentence in the PDF.</p>
+
+        <!-- Section 3: PDF Reader, Manual Highlights & Pin Reordering -->
+        <div id="guideSecPdfTools" class="p-3.5 rounded-xl bg-[#121216] border border-zinc-800 space-y-2">
+          <div class="font-bold text-emerald-300 text-xs flex items-center gap-1.5"><i class="ph-bold ph-highlighter-circle"></i> 3. PDF Tools, Manual Highlight Sync &amp; Custom Pin Numbering</div>
+          <ul class="list-disc pl-4 space-y-1 text-[11px] text-zinc-300">
+            <li><strong class="text-white">5 Semantic Highlight Colors → Matrix Auto-Sync:</strong> Select the Highlighter tool (or highlight text and click a tag in the AI banner) to auto-sync into the matching Matrix column and mark it <span class="text-emerald-300 font-semibold">✓ checked</span>:
+              <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px]">Objective → Purpose</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px]">Methodology → Methods</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px]">Findings → Results</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px]">Limitations → Evaluation</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px]">Citation → Relevance</span>
+            </li>
+            <li><strong class="text-white">Click Any <span class="text-emerald-300">[n]</span> Pin on the PDF to Renumber &amp; Reorder:</strong> Click any numbered badge directly on the PDF highlight to choose its exact number (<code class="text-zinc-200">[1]..[N]</code>). All badges in that field renumber automatically with zero duplicates, and the Matrix sentences reorder to match your numbering.</li>
+            <li><strong class="text-white">Margin Sticky Notes &amp; Single-Highlight Eraser:</strong> Drop sticky notes anywhere on a page, or activate the <strong>Eraser</strong> tool to delete a single highlight and automatically remove it from the Matrix.</li>
+            <li><strong class="text-white">Reading Themes, Zoom &amp; Search:</strong> Switch between <strong>Dark</strong>, <strong>Sepia</strong>, and <strong>Light</strong> paper surfaces, use <strong>Find in PDF...</strong>, and export annotated PDFs with embedded highlights &amp; notes via <strong>Save PDF</strong>.</li>
+          </ul>
         </div>
-        <div class="p-3 rounded-xl bg-[#121216] border border-zinc-800">
-          <div class="font-bold text-purple-300 mb-1">Step 4 — Export to BibTeX, CSV, or Landscape PDF</div>
-          <p class="text-[11px] text-zinc-400">Send citations straight to Zotero/Mendeley (<strong class="text-zinc-200">BibTeX</strong>), Excel (<strong class="text-zinc-200">CSV</strong>), or a printable <strong class="text-zinc-200">PDF</strong>.</p>
+
+        <!-- Section 4: Verification, Inline Editing & Alternatives -->
+        <div id="guideSecVerify" class="p-3.5 rounded-xl bg-[#121216] border border-zinc-800 space-y-2">
+          <div class="font-bold text-sky-300 text-xs flex items-center gap-1.5"><i class="ph-bold ph-check-circle"></i> 4. Human-in-the-Loop Verification &amp; Matrix Navigation</div>
+          <ul class="list-disc pl-4 space-y-1 text-[11px] text-zinc-300">
+            <li><strong class="text-white">Review Status Badges:</strong> Every field shows <span class="text-amber-300 font-semibold">auto</span>, <span class="text-emerald-300 font-semibold">✓ checked</span>, or <span class="text-purple-300 font-semibold">edited by hand</span> alongside a <code class="text-zinc-200">checked</code> progress counter per study.</li>
+            <li><strong class="text-white"><code class="text-indigo-300">⇄ alternatives</code> Drawer:</strong> Click <strong>⇄ alternatives</strong> above any field to inspect other candidate sentences from the PDF (with page &amp; section tags), swap a sentence, add more quotes, or remove unwanted sentences. The drawer stays open until you click <strong>⇄ alternatives</strong> again to close it.</li>
+            <li><strong class="text-white">Inline Cell Editing:</strong> Click any cell in the Matrix to edit or refine text directly; your manual edits are preserved even if you reorder or remove other sentences in that cell.</li>
+            <li><strong class="text-white">Search, Filter &amp; Jump to Study:</strong> Search across all extracted studies (authors, methods, p-values, keywords), filter matching rows only, or jump directly to any paper via the dropdown.</li>
+          </ul>
         </div>
-        <div class="pt-1 flex justify-end">
-          <button id="gotItGuideBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow cursor-pointer">
-            Got It!
-          </button>
+
+        <!-- Section 5: AI Assistant, Synthesis & Exports -->
+        <div id="guideSecAiExport" class="p-3.5 rounded-xl bg-[#121216] border border-zinc-800 space-y-2">
+          <div class="font-bold text-purple-300 text-xs flex items-center gap-1.5"><i class="ph-bold ph-sparkle"></i> 5. AI Literature Assistant, Cross-Paper Synthesis &amp; Exports</div>
+          <ul class="list-disc pl-4 space-y-1 text-[11px] text-zinc-300">
+            <li><strong class="text-white">Quote-Anchored AI Chat:</strong> Highlight any passage in the PDF to attach it to the right-hand <strong>AI Literature Assistant</strong>, or use 1-click chips (<strong>IMRaD Summary</strong>, <strong>APA &amp; BibTeX</strong>, <strong>Critique Limitations</strong>). Answers include clickable <code class="text-indigo-300">[Sxxx]</code> links back to the PDF.</li>
+            <li><strong class="text-white">Synthesize Review (Cross-Paper):</strong> Inside <strong>Lit Matrix</strong>, click <strong>Synthesize Review</strong> to generate a 4-part thematic synthesis covering <em>Consensus Findings, Contradictions, Research Gaps,</em> and a <em>Draft Literature Review Narrative</em>.</li>
+            <li><strong class="text-white">Multi-Format Exports &amp; Merging:</strong> Export to <strong>BibTeX (`.bib`)</strong> for Zotero/Mendeley/EndNote, <strong>CSV</strong> (UTF-8 for Excel), <strong>A4 Landscape PDF</strong>, or <strong>Save Matrix (`.json`)</strong>—and use <strong>Merge File</strong> to combine matrix archives across sessions or devices.</li>
+          </ul>
         </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-zinc-800 bg-[#121216] flex items-center justify-between shrink-0">
+        <span class="text-[11px] text-zinc-400">© Kang Munir Studio · Contributor: Dr Hafizah, USM</span>
+        <button id="gotItGuideBtn" type="button" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow cursor-pointer">
+          Got It!
+        </button>
       </div>
     </div>
   </div>
@@ -601,7 +671,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">About &amp; Data Privacy</h3>
-            <p class="text-[11px] text-zinc-400">KM-Reader Studio v34.6 — Local-First Research Workspace</p>
+            <p class="text-[11px] text-zinc-400">KM-Reader Studio v36.0 — Local-First Research Workspace</p>
           </div>
         </div>
         <button id="closePrivacyModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -609,6 +679,17 @@
         </button>
       </div>
       <div class="p-5 space-y-3 text-xs text-zinc-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-[#121216] border border-indigo-500/35 space-y-1">
+          <div class="font-bold text-indigo-300 flex items-center gap-1.5">
+            <i class="ph-fill ph-copyright"></i> Copyright &amp; Academic Credits
+          </div>
+          <p class="text-[11px] text-zinc-300">
+            <strong>Copyright &copy; 2026 Kang Munir Studio.</strong> All rights reserved.
+          </p>
+          <p class="text-[11px] text-zinc-400">
+            <strong class="text-zinc-200">Contributor:</strong> Dr Hafizah, Universiti Sains Malaysia (USM)
+          </p>
+        </div>
         <div class="p-3 rounded-xl bg-[#121216] border border-zinc-800 space-y-1.5">
           <div class="font-bold text-emerald-300 flex items-center gap-1.5">
             <i class="ph-fill ph-lock-key"></i> Local File Storage
@@ -618,7 +699,7 @@
           </p>
         </div>
         <div class="p-3 rounded-xl bg-[#121216] border border-zinc-800 space-y-1.5">
-          <div class="font-bold text-indigo-300 flex items-center gap-1.5">
+          <div class="font-bold text-sky-300 flex items-center gap-1.5">
             <i class="ph-fill ph-sparkle"></i> Direct Gemini API Connection (BYOK)
           </div>
           <p class="text-[11px] text-zinc-400">
@@ -705,7 +786,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">KM-Reader Studio — App Updates</h3>
-            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v34.6</p>
+            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v36.0</p>
           </div>
         </div>
         <button id="closeUpdateModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -762,8 +843,8 @@
   <!-- Modular Scripts -->
   <script src="js/security-lock.js"></script>
   <script src="js/installers.js"></script>
-  <script src="js/pdf-engine.js?v=34.6"></script>
-  <script src="js/matrix-ai.js?v=34.6"></script>
+  <script src="js/pdf-engine.js?v=36.0"></script>
+  <script src="js/matrix-ai.js?v=36.0"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', function () {

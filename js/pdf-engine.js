@@ -643,7 +643,7 @@
           pin.style.top = (r.yPct * 100) + '%';
           pin.style.backgroundColor = catMeta.pinBg;
           pin.textContent = '[' + hl.citationNum + ']';
-          pin.title = catMeta.label + ' — Click to inspect passage (or click with Eraser tool to delete)';
+          pin.title = catMeta.label + ' — Click [' + hl.citationNum + '] to choose its number (or click with Eraser tool to delete)';
           pin.addEventListener('click', function (e) {
             e.stopPropagation();
             if (KM.state.activeTool === 'erase') {
@@ -651,6 +651,7 @@
               return;
             }
             syncQuoteToAiBanner(hl.pageNum, hl.quote);
+            openPinNumberPicker(pin, paper, hl);
           });
           overlay.appendChild(pin);
         }
@@ -673,6 +674,119 @@
       overlay.appendChild(pin);
     });
   }
+
+  function closePinNumberPicker() {
+    var existing = document.getElementById('kmPinNumberPopover');
+    if (existing) existing.remove();
+  }
+
+  function openPinNumberPicker(anchorEl, paper, hl) {
+    closePinNumberPicker();
+    var rect = anchorEl.getBoundingClientRect();
+    var pop = document.createElement('div');
+    pop.id = 'kmPinNumberPopover';
+    pop.className = 'fixed z-[115] bg-[#18181d] border border-zinc-700 rounded-2xl p-2.5 shadow-2xl w-56 text-xs text-zinc-100 select-none';
+    var topPos = Math.min(window.innerHeight - 230, Math.max(12, rect.bottom + 6));
+    var leftPos = Math.min(window.innerWidth - 236, Math.max(12, rect.left));
+    pop.style.top = topPos + 'px';
+    pop.style.left = leftPos + 'px';
+
+    var curNum = parseInt(hl.citationNum, 10) || 1;
+    var fieldTotal = 0;
+    if (paper && paper.matrixRow && paper.matrixRow.fieldEvidence) {
+      var fKey = hl.fieldKey || '';
+      if (fKey && paper.matrixRow.fieldEvidence[fKey]) {
+        fieldTotal = (paper.matrixRow.fieldEvidence[fKey].ids || []).length;
+      } else if (hl.sentenceId) {
+        Object.keys(paper.matrixRow.fieldEvidence).forEach(function (fk) {
+          var fe = paper.matrixRow.fieldEvidence[fk];
+          if (fe && Array.isArray(fe.ids) && fe.ids.indexOf(hl.sentenceId) !== -1) {
+            fieldTotal = fe.ids.length;
+          }
+        });
+      }
+    }
+    var maxSuggest = fieldTotal > 0 ? fieldTotal : Math.max(10, curNum, (paper.highlights || []).length);
+
+    var header = document.createElement('div');
+    header.className = 'flex items-center justify-between pb-1.5 mb-2 border-b border-zinc-800';
+    header.innerHTML = '<span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Set Highlight Number</span>';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'text-zinc-400 hover:text-white text-xs cursor-pointer';
+    closeBtn.innerHTML = '<i class="ph-bold ph-x"></i>';
+    closeBtn.addEventListener('click', function (ev) { ev.stopPropagation(); closePinNumberPicker(); });
+    header.appendChild(closeBtn);
+    pop.appendChild(header);
+
+    var grid = document.createElement('div');
+    grid.className = 'grid grid-cols-5 gap-1 mb-2';
+    for (var n = 1; n <= Math.min(20, maxSuggest); n++) {
+      (function (numChoice) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = '[' + numChoice + ']';
+        b.className = 'py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ' +
+          (numChoice === curNum
+            ? 'bg-indigo-600 text-white ring-1 ring-indigo-300'
+            : 'bg-[#222228] hover:bg-indigo-600/40 text-zinc-200 border border-zinc-700/80');
+        b.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          closePinNumberPicker();
+          if (KM.setHighlightCitationNumber) {
+            KM.setHighlightCitationNumber(paper, hl.id, numChoice);
+          }
+        });
+        grid.appendChild(b);
+      })(n);
+    }
+    pop.appendChild(grid);
+
+    var customRow = document.createElement('div');
+    customRow.className = 'flex items-center gap-1.5 pt-1.5 border-t border-zinc-800';
+    var numInp = document.createElement('input');
+    numInp.type = 'number';
+    numInp.min = '1';
+    numInp.max = '999';
+    numInp.value = String(curNum);
+    numInp.placeholder = 'No.';
+    numInp.className = 'w-16 px-2 py-1 rounded-lg bg-[#121216] border border-zinc-700 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500';
+    var applyBtn = document.createElement('button');
+    applyBtn.type = 'button';
+    applyBtn.textContent = 'Apply';
+    applyBtn.className = 'flex-1 py-1 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer';
+    applyBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var val = parseInt(numInp.value, 10);
+      if (!isNaN(val) && val >= 1) {
+        closePinNumberPicker();
+        if (KM.setHighlightCitationNumber) {
+          KM.setHighlightCitationNumber(paper, hl.id, val);
+        }
+      }
+    });
+    numInp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        applyBtn.click();
+      } else if (ev.key === 'Escape') {
+        closePinNumberPicker();
+      }
+    });
+    customRow.appendChild(numInp);
+    customRow.appendChild(applyBtn);
+    pop.appendChild(customRow);
+
+    pop.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    document.body.appendChild(pop);
+  }
+
+  document.addEventListener('click', function (e) {
+    var pop = document.getElementById('kmPinNumberPopover');
+    if (pop && !pop.contains(e.target)) {
+      closePinNumberPicker();
+    }
+  });
 
   // ==================== EXPLICIT TEXT SELECTION & HIGHLIGHTING ====================
   function syncQuoteToAiBanner(pageNum, quoteText) {
@@ -1161,6 +1275,17 @@
         }
       };
 
+      var isPublisherBoilerplate = function (s) {
+        var t = String(s || '').trim();
+        if (!t) return true;
+        if (/^(copyright|©|\(c\)|received:|revised:|accepted:|published:|keywords:|correspondence|funding information|how to cite this article|open access|check for updates|supporting information)/i.test(t)) return true;
+        if (/downloaded from\s+https?:\/\//i.test(t)) return true;
+        if (/see the terms and conditions/i.test(t)) return true;
+        if (/wiley online library|onlinelibrary\.wiley\.com|creative commons attribution license|all rights reserved|governed by the applicable creative commons/i.test(t)) return true;
+        if (/^(?:https?:\/\/)?(?:www\.)?wileyonlinelibrary\.com/i.test(t)) return true;
+        return false;
+      };
+
       var abbrevRegex = /^(?:et al|fig|figs|table|vs|e\.g|i\.e|eg|ie|dr|mr|mrs|prof|no|vol|pp|st|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec|[a-zA-Z])$/i;
       var wordBeforeRegex = /[a-zA-Z]+$/;
       var urlRegex = /(?:https?:\/\/|doi\.org|\.org|\.gov|\.edu|\.com)/i;
@@ -1174,7 +1299,7 @@
           var seg = fullText.slice(start, i).replace(/\s+/g, ' ').trim();
           var segWords = seg.split(/\s+/).length;
           if (segWords >= 8 && seg.length >= 45 && seg.length <= 600 && /[.!?]$/.test(seg) &&
-              !/^(copyright|received:|accepted:|keywords:|correspondence)/i.test(seg)) {
+              !isPublisherBoilerplate(seg)) {
             var sMatched = [];
             for (var sIdx = start; sIdx < i; sIdx++) {
               if (charToItem[sIdx] && sMatched.indexOf(charToItem[sIdx]) === -1) sMatched.push(charToItem[sIdx]);
@@ -1214,7 +1339,7 @@
             var rawSent = fullText.slice(start, i + 1).replace(/\s+/g, ' ').trim();
             var wordCount = rawSent.split(/\s+/).length;
             if (wordCount >= 6 && rawSent.length >= 35 && rawSent.length <= 600 &&
-                !/^(copyright|received:|accepted:|keywords:|correspondence)/i.test(rawSent)) {
+                !isPublisherBoilerplate(rawSent)) {
               var startIdx = start;
               var endIdx = Math.min(charToItem.length - 1, i);
 
@@ -1247,7 +1372,7 @@
         var remSent = fullText.slice(start).replace(/\s+/g, ' ').trim();
         var remWords = remSent.split(/\s+/).length;
         if (remWords >= 6 && remSent.length >= 35 && remSent.length <= 600 &&
-            !/^(copyright|received:|accepted:|keywords:|correspondence)/i.test(remSent)) {
+            !isPublisherBoilerplate(remSent)) {
           var remStart = start;
           var remEnd = Math.min(charToItem.length - 1, len - 1);
           var remMatched = [];
@@ -1283,6 +1408,7 @@
         var txt = ln.items.map(function (x) { return x.rawText.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(' ').trim();
         if (txt.length < 3 || txt.length > 600 || !/\d/.test(txt)) return;
         if (/^\d{1,4}$/.test(txt)) return;   // bare page numbers
+        if (isPublisherBoilerplate(txt)) return;
         var lRects = groupItemsIntoLineRects(ln.items, exactBoxes);
         if (!lRects.length) return;
         var tId = 'S' + String(seq++).padStart(3, '0');
@@ -1324,11 +1450,15 @@
     Object.keys(eMap).forEach(function (badgeKey) {
       var ev = eMap[badgeKey];
       if (!ev || !Array.isArray(ev.rects) || !ev.rects.length) return;
+      var numPart = badgeKey.indexOf(':') !== -1 ? badgeKey.split(':')[1] : badgeKey;
+      var fieldPart = ev.fieldKey || (badgeKey.indexOf(':') !== -1 ? badgeKey.split(':')[0] : '');
       paper.highlights.push({
         id: 'restored_' + paper.id + '_' + badgeKey + '_' + Date.now(),
         pageNum: ev.pageNum || 1,
         category: ev.category || 'objective',
-        citationNum: Number(badgeKey) || badgeKey,
+        citationNum: Number(numPart) || numPart,
+        citeKey: badgeKey,
+        fieldKey: fieldPart,
         isAutoMatrix: true,
         sentenceId: ev.sentenceId || '',
         quote: ev.quote || '',
@@ -1459,7 +1589,7 @@
     return true;
   };
 
-  async function jumpToCitation(citationNum, targetPaperId) {
+  async function jumpToCitation(citationNum, targetPaperId, targetFieldKey) {
     var openTarget = targetPaperId ? KM.state.papers.find(function (p) { return p.id === targetPaperId; }) : KM.getActivePaper();
     if (!openTarget && targetPaperId) {
       await KM.reopenPaperFromMatrix(targetPaperId, citationNum);
@@ -1475,11 +1605,15 @@
     }
 
     var targetHl = null;
-    var refStr = String(citationNum || '').trim().toUpperCase();
+    var refRaw = String(citationNum || '').trim();
+    var refStr = refRaw.toUpperCase();
+    var scopedCiteKey = targetFieldKey ? (targetFieldKey + ':' + refRaw) : '';
 
     for (var i = 0; i < paper.highlights.length; i++) {
       var h = paper.highlights[i];
-      if (String(h.citationNum) === refStr ||
+      if ((scopedCiteKey && h.citeKey === scopedCiteKey) ||
+          (targetFieldKey && h.fieldKey === targetFieldKey && String(h.citationNum) === refRaw) ||
+          (!targetFieldKey && String(h.citationNum) === refRaw) ||
           (h.sentenceId && String(h.sentenceId).toUpperCase() === refStr) ||
           (h.id && String(h.id).toUpperCase() === refStr)) {
         targetHl = h;
