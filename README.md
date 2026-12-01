@@ -67,16 +67,7 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
   * **Auto-Resequencing `[1]–[N]` Badges:** Editing, swapping (`⇄ alternatives`), manually highlighting, or deleting highlights automatically renumbers all `[1]–[N]` jump-links sequentially with zero number gaps.
 * **v25.0:**
   * **Manual Highlight → Matrix Auto-Sync:** Semantic highlights (*Objective, Methodology, Findings, Limitations, Citation*) now automatically generate a numbered `[n]` pin on the PDF and append the verbatim quote + jump-link straight into the corresponding Literature Matrix column (marked `✓ checked`).
-* **v24.0:**
-  * Added **Verbatim Matrix** mode (`strictVerbatim` enabled by default) and numeric claim verification (`[!]` flag for unverified numbers).
-  * Added **Section-Aware Indexing** (`Abstract`, `Methods`, `Results`, `Limitations`, `Conclusion`) and citation-sentence filtering (`cites other work`).
-  * Added **Human-in-the-Loop Review Chips** (`auto`, `✓ checked`, `edited by hand`) and an interactive **`⇄ alternatives`** drawer to swap/add exact PDF sentences per field.
-  * Added Mendeley key & review progress columns to CSV/JSON exports and switched Service Worker (`sw.js`) to network-first updates.
-* **v22.0:** Added deterministic Page 1 DOI/journal metadata locking and dynamic landscape PDF export row heights.
-* **v20.0:** Added resizable split-pane divider (`PDF ↔ AI Assistant`) and fixed AI sidebar toggle on desktop/mobile.
-* **v18.0:** Fixed Windows Desktop `.bat` shortcut URI encoding for usernames containing spaces (`C:\Users\First Last\...`).
-* **v17.0:** Added API-first 3-step visual onboarding on the home screen and an interactive **Guide (`?`)** walkthrough modal.
-* **v15.0:** Added Progressive Web App (**PWA**) support (`manifest.json` + Service Worker) for offline mobile/desktop home-screen installation and zero-cookie visitor analytics.
+
 
 ---
 
