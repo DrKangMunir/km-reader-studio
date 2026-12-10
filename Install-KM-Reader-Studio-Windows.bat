@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 title KM-Reader Studio - Desktop App Setup
 echo ==========================================================
-echo  Installing KM-Reader Studio v34.6 (Desktop Application)
+echo  Installing KM-Reader Studio v37.20 (Desktop Application)
 echo ==========================================================
 echo.
 

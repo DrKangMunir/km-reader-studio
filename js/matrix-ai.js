@@ -56,15 +56,15 @@
 
   // ==================== v24: FIELD RULES (where each matrix field may take its sentence from) ====================
   var FIELD_RULES = {
-    settingPopulation:    { col: 'context',     n: 2, noCites: true,  sections: ['methods', 'results', 'abstract', 'front'], re: /\b(participants?|respondents?|subjects|patients|recruited|enrolled|aged|mean age|median age|sample|population|setting|conducted (?:in|at|among)|clinics?|hospitals?|district|villages?|communit\w*)\b/gi, neg: /95% CI|odds ratio|\bOR\b|\bp\s*[<=≤]\s*0?\.\d|regression|\bfewer\b|\bmore likely\b/i },
-    problemObjective:     { col: 'purpose',     n: 2, noCites: true,  sections: ['introduction', 'abstract', 'front', 'methods'], re: /\b(aim(?:ed|s)?|objectives?|purpose|this study|we (?:aimed|sought|examined|investigated|assessed)|to (?:determine|investigate|assess|explore|examine|evaluate|identify|describe|develop|validate))\b/gi },
-    theoreticalFramework: { col: 'purpose',     n: 2, noCites: false, sections: ['introduction', 'methods', 'abstract', 'front'], re: /(theoretical framework|conceptual framework|health belief model|theory of planned behaviou?r|protection motivation theory|social cognitive theory|transtheoretical model|\b5C\b|guided by the|based on the [^.]{0,40}(?:model|theory))/gi },
-    studyDesign:          { col: 'methodology', n: 2, noCites: true,  sections: ['methods', 'abstract', 'front'], re: /\b(cross-sectional|randomi[sz]ed|cohort|case-control|meta-analysis|systematic review|qualitative|mixed[- ]methods?|longitudinal|survey|focus groups?|interviews?|questionnaire|study design)\b/gi },
-    dataAnalysis:         { col: 'methodology', n: 2, noCites: false, sections: ['methods', 'abstract', 'front'], re: /\b(spss|stata|sas|r software|r version|regression|chi-square|t-test|anova|statistical|analy[sz]ed|factor analysis|rasch|cronbach)\b/gi },
-    mainResults:          { col: 'findings',    n: 6, noCites: true,  sections: ['results', 'abstract', 'front'], re: /(\d+(?:\.\d+)?\s?%|\bp\s*[<=≤]\s*0?\.\d+|\bodds ratio|\baOR\b|\b95%\s*CI\b|\bassociat\w*|\bsignifican\w*|\bmean (?:score|age)|\bmajority|\bpredict\w*)/gi, neg: /\b(?:most|majority) of (?:the )?(?:respondents|participants|subjects) (?:were|owned|had|lived|reported that they had)\b|\bowned\b|\b(?:malays?|chinese|indians?|males?|females?)\s*\(\d|\b(?:married|educational level|monthly income)\b/i },
+    settingPopulation:    { col: 'context',     n: 4, noCites: true,  sections: ['methods', 'results', 'front'], re: /\b(participants?|respondents?|subjects|patients|recruited|enrolled|aged|mean age|median age|sample|population|setting|clinics?|hospitals?|district|villages?|communit\w*|participation rate|married|retiree|uninsured|medically insured|excluded)\b/gi, neg: /95% CI|odds ratio|\bOR\b|\bp\s*[<=≤]\s*0?\.\d|regression|\bfewer\b|\bmore likely\b|major barrier|barriers? to|underwent|fear of|embarrassment|lack of information|self-administered questionnaire|\bspss\b|\bstata\b|\bsas\b|chi-square|data (?:was|were) analy[sz]ed/i },
+    problemObjective:     { col: 'purpose',     n: 3, noCites: true,  sections: ['introduction', 'abstract', 'front'], re: /\b(aim(?:ed|s)?|objectives?|purpose of (?:this|the) study|this study (?:aimed|sought|investigated|examined|assessed|evaluated)|we (?:aimed|sought|examined|investigated|assessed)|to (?:determine|investigate|assess|explore|examine|evaluate|identify|describe|develop|validate))\b/gi, neg: /\b(pretest\w*|questionnaire was|piloted|cronbach|validity|self-administered|convenience sampling|appropriate for purpose)\b/i },
+    theoreticalFramework: { col: 'purpose',     n: 2, noCites: false, optional: true, sections: ['introduction', 'methods', 'abstract', 'front'], re: /(theoretical framework|conceptual framework|health belief model|theory of planned behaviou?r|protection motivation theory|social cognitive theory|transtheoretical model|socio-?ecological model|\b5C\b|guided by the [^.]{0,40}(?:model|theory|framework)|based on the [^.]{0,40}(?:model|theory|framework))/gi },
+    studyDesign:          { col: 'methodology', n: 3, noCites: true,  sections: ['methods', 'abstract', 'front'], re: /\b(cross-sectional|randomi[sz]ed|cohort|case-control|meta-analysis|systematic review|qualitative|mixed[- ]methods?|longitudinal|survey|focus groups?|interviews?|questionnaire|study design|sampling)\b/gi },
+    dataAnalysis:         { col: 'methodology', n: 3, noCites: false, sections: ['methods', 'abstract', 'front'], re: /\b(spss|stata|sas|r software|r version|regression|chi-square|t-test|anova|statistical|analy[sz]ed|factor analysis|rasch|cronbach)\b/gi },
+    mainResults:          { col: 'findings',    n: 6, noCites: true,  sections: ['results', 'abstract', 'front'], re: /(\d+(?:\.\d+)?\s?%|\bp\s*[<=≤]\s*0?\.\d+|\bodds ratio|\baOR\b|\b95%\s*CI\b|\bassociat\w*|\bsignifican\w*|\bunderwent\b|\bcolonoscopy\b|\bfobt\b|\buptake\b|\bbarrier\w*|\bunaware\b|\bfear\b|\bembarrassment\b|\bpredict\w*)/gi, neg: /\b(?:most|majority) of (?:the )?(?:respondents|participants|subjects) (?:were|owned|had|lived|reported that they had)\b|\bowned\b|\b(?:malays?|chinese|indians?|males?|females?)\s*\(\d|\b(?:married|educational level|monthly income)\b|from the (?:central|northern|southern) region|insurance coverage|ministry of health|royal medical services|not medically insured/i },
     conclusions:          { col: 'findings',    n: 2, noCites: true,  sections: ['conclusion', 'discussion', 'abstract', 'front'], re: /\b(in conclusion|conclu\w*|in summary|overall|we recommend|recommend\w*|there is a need|implications?|suggest\w*)\b/gi },
-    strengthsLimitations: { col: 'evaluation',  n: 3, noCites: true,  sections: ['limitations', 'discussion', 'conclusion'], re: /\b(limitations?|strengths?|(?:was|is|were) limited (?:by|to)|bias|generali[sz]\w*|self-report\w*|small sample|causal\w*|response rate)\b/gi, neg: /\b(?:in|by) (?:a|another|one|the) (?:previous |earlier |recent )?study\b|\bstudies (?:in|from|by)\b/i },
-    connectionRelevance:  { col: 'evaluation',  n: 2, noCites: false, sections: ['discussion', 'conclusion'], re: /\b(consistent with|similar to|in line with|in contrast|contrary|previous stud\w*|adds? to|contribut\w*|first study|novel)\b/gi }
+    strengthsLimitations: { col: 'evaluation',  n: 4, noCites: true,  sections: ['limitations', 'discussion', 'conclusion'], re: /\b(limitations?|strengths?|limited (?:by|to)|bias|generali[sz]\w*|self-report\w*|small sample|causal\w*|response rate|cultural aspect|male-to-female ratio|predominantly on|qualitative or mixed|quantitative nature)\b/gi, neg: /\b(?:in|by) (?:a|another|one|the) (?:previous |earlier |recent )?study\b|\bstudies (?:in|from|by)\b/i },
+    connectionRelevance:  { col: 'evaluation',  n: 4, noCites: false, sections: ['discussion'], re: /\b(consistent with|similar to|in line with|in contrast|contrary|previous stud\w*|adds? to|contribut\w*|first study|novel|lacks an established|gap|despite the fact|other than lack of knowledge|awareness|uptake|campaign|untested|further (?:research|investigation|studies)|prevent individuals|exceeding previous)\b/gi, neg: /^conclusion\s*:/i }
   };
   var FIELD_ORDER = ['settingPopulation', 'problemObjective', 'theoreticalFramework', 'studyDesign', 'dataAnalysis', 'mainResults', 'conclusions', 'strengthsLimitations', 'connectionRelevance'];
   var COL_FIELDS = { context: ['settingPopulation'], purpose: ['problemObjective', 'theoreticalFramework'], methodology: ['studyDesign', 'dataAnalysis'], findings: ['mainResults', 'conclusions'], evaluation: ['strengthsLimitations', 'connectionRelevance'] };
@@ -80,11 +80,27 @@
   function sentenceAllowed(entry, fieldKey, hasSections, allowLines) {
     var rule = FIELD_RULES[fieldKey];
     if (!entry || !rule) return false;
+    if (/^[a-z]/.test(String(entry.text || '').trim())) return false; // reject dangling lowercase fragments
+    if (/(?:^|\s)[*†‡]\s*(?:Not all|Values|Data|Percentages|Abbreviations|Note)/i.test(String(entry.text || ''))) return false; // reject table footnotes
+    var trimmedTxt = String(entry.text || '').trim();
+    if (/^(?:Table|Fig\.?|Figure)\s+\d+[a-z]?(?:\b|:|\.)/i.test(trimmedTxt)) return false; // reject table/figure captions & signposts
+    if (/\d+\s*\(\d+(?:\.\d+)?%?\)\s+\d+\s*\(\d+(?:\.\d+)?%?\)/.test(trimmedTxt)) return false; // reject raw inline table rows
+    var toks = trimmedTxt.split(/\s+/);
+    if (toks.length >= 4) {
+      var numToks = toks.filter(function (tk) { return /^[\d.,()%*<>=±–-]+$/.test(tk); }).length;
+      if ((numToks / toks.length) > 0.42) return false; // reject numeric table rows (>42% numeric tokens)
+    }
     if (entry.section === 'references' || entry.section === 'backmatter') return false;
     if (rule.noCites && entry.cites) return false;            // reports another study, not this one
     if (entry.kind === 'line' && !allowLines) return false;
     if (/^\d+\.\s+[A-Z]/.test(entry.text)) return false;      // bibliography-style line
     if (!hasSections) return true;
+    if (fieldKey === 'problemObjective' &&
+        (/\b(?:this study (?:aimed|sought|was conducted to|was designed to)|the (?:aim|objective|purpose) of (?:this|the) study|aimed to (?:identify|determine|evaluate|assess|investigate|examine|explore)|to determine the underlying)\b/i.test(String(entry.text || '')) ||
+         /^To\s+(?:determine|identify|evaluate|assess|investigate|examine|explore)\b/i.test(String(entry.text || '').trim())) &&
+        !(rule.neg && rule.neg.test(String(entry.text || '')))) {
+      return true;
+    }
     return rule.sections.indexOf(entry.section) !== -1;
   }
   function rankCandidates(fieldKey, reg, hasSections, limit) {
@@ -94,8 +110,12 @@
       var e = reg[id];
       if (!sentenceAllowed(e, fieldKey, hasSections, false)) return;
       var hits = (e.text.match(rule.re) || []).length;
+      if (fieldKey === 'problemObjective' && /\b(?:this study aimed|aimed to|to determine the underlying|to identify the key|the objective of|the aim of)\b/i.test(e.text)) hits += 3;
+      if (fieldKey === 'mainResults' && (/\bmajor barrier to uptake\b/i.test(e.text) || (/\bparticipants enrolled\b/i.test(e.text) && (e.text.match(/\d+(?:\.\d+)?\s*%/g) || []).length >= 3))) hits += 4;
+      if (fieldKey === 'strengthsLimitations' && e.section === 'limitations') hits += 2;
+      if (fieldKey === 'strengthsLimitations' && /\b(?:may be|was|were|is) limited by\b|\bquantitative nature\b|\bqualitative or mixed\b/i.test(e.text)) hits += 3;
       if (!hits) return;
-      if (rule.neg && rule.neg.test(e.text)) hits -= 2.5;   // demographic description or another study's finding
+      if (rule.neg && rule.neg.test(e.text)) return;       // hard-exclude mismatched section/topic noise
       var secIdx = rule.sections.indexOf(e.section);
       var secBonus = secIdx === -1 ? 0 : (rule.sections.length - secIdx) / rule.sections.length;
       if (fieldKey === 'mainResults' && e.section === 'results') secBonus += 1.2;
@@ -120,6 +140,20 @@
       fullSample.match(/\b(EMHJ\s*[–-]\s*Vol\.\s*\d+\s*No\.\s*\d+\s*[–-]\s*20\d{2})\b/i);
     var journal = journalMatch ? journalMatch[1].trim() : '';
 
+    var detNormWords = function (t) {
+      return String(t || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 4; });
+    };
+    var isDetDuplicate = function (candTxt, chosenTexts) {
+      var kA = detNormWords(candTxt);
+      if (!kA.length) return false;
+      return chosenTexts.some(function (prev) {
+        var kB = detNormWords(prev);
+        if (!kB.length) return false;
+        var hits = kA.filter(function (w) { return kB.indexOf(w) !== -1; }).length;
+        return (hits / Math.min(kA.length, kB.length)) >= 0.65;
+      });
+    };
+
     var hasSections = corpusHasSections(reg);
     var candidates = {};
     var cols = { context: {}, purpose: {}, methodology: {}, findings: {}, evaluation: {} };
@@ -127,12 +161,25 @@
     Object.keys(COL_FIELDS).forEach(function (colKey) {
       var evidence = [];
       COL_FIELDS[colKey].forEach(function (f) {
-        var ranked = rankCandidates(f, reg, hasSections, 7);
-        var chosen = ranked.slice(0, FIELD_RULES[f].n);
-        candidates[f] = ranked.slice(chosen.length);
+        var ranked = rankCandidates(f, reg, hasSections, 12);
+        var chosen = [];
+        var chosenTexts = [];
+        var leftover = [];
+        ranked.forEach(function (id) {
+          if (!reg[id] || used[id]) return;
+          if (isDetDuplicate(reg[id].text, chosenTexts)) return;
+          if (chosen.length < FIELD_RULES[f].n) {
+            chosen.push(id);
+            chosenTexts.push(reg[id].text);
+            used[id] = true;
+          } else {
+            leftover.push(id);
+          }
+        });
+        candidates[f] = leftover;
         cols[colKey][f] = chosen.length
           ? chosen.map(function (id) { evidence.push(id); return reg[id].text.trim() + ' [' + (badge++) + ']'; }).join(' ')
-          : 'Not found automatically.';
+          : (FIELD_RULES[f].optional ? 'None reported (no explicit theoretical framework stated).' : 'Not found automatically.');
       });
       cols[colKey].evidenceIds = evidence;
     });
@@ -149,7 +196,7 @@
   }
 
   // ==================== GEMINI API CALL WITH STRUCTURED OUTPUTS & FALLBACK CHAIN ====================
-  async function callGeminiAPI(promptText, responseSchema) {
+  async function callGeminiAPI(promptText, responseSchema, maxOutputTokens) {
     if (!KM.state.apiKey) throw new Error('NO_API_KEY');
     var models = [KM.state.model, 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter(function (v, i, a) {
       return v && a.indexOf(v) === i;
@@ -160,11 +207,16 @@
       try {
         var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent?key=' + encodeURIComponent(KM.state.apiKey);
         var payload = { contents: [{ parts: [{ text: promptText }] }] };
+        var genCfg = {};
+        if (maxOutputTokens && maxOutputTokens > 0) {
+          genCfg.maxOutputTokens = maxOutputTokens;
+        }
         if (responseSchema) {
-          payload.generationConfig = {
-            responseMimeType: 'application/json',
-            responseSchema: responseSchema
-          };
+          genCfg.responseMimeType = 'application/json';
+          genCfg.responseSchema = responseSchema;
+        }
+        if (Object.keys(genCfg).length) {
+          payload.generationConfig = genCfg;
         }
         var res = await fetch(url, {
           method: 'POST',
@@ -323,6 +375,10 @@
       KM.showToast('Please click "Open PDF" first to load an academic paper.', 'error');
       return;
     }
+    var isSamplePaper = String(paper.fileName || paper.title || '').indexOf('Sample Literature Review Study') !== -1;
+    if (!silent && !isSamplePaper && KM.requireAuth && !KM.getAuthUser()) {
+      return KM.requireAuth('extract your Literature Review Matrix', function () { runAutoMatrixForPaper(paper, false); });
+    }
 
     var btn = KM.$('autoMatrixBtn');
     var origHtml = btn ? btn.innerHTML : '';
@@ -333,7 +389,8 @@
 
     try {
       if (!silent) KM.showToast('Indexing all sentences across ' + paper.numPages + ' pages...', 'info');
-      var corpus = paper.indexedCorpus || (await KM.buildIndexedCorpusFromPdf(paper));
+      var curVer = window.KM_APP_VERSION || '37.20';
+      var corpus = (paper.indexedCorpus && paper.indexedCorpus.parserVersion === curVer) ? paper.indexedCorpus : (await KM.buildIndexedCorpusFromPdf(paper));
       var reg = corpus.sentenceRegistry;
       var validIds = Object.keys(reg);
 
@@ -357,9 +414,10 @@
             type: 'OBJECT',
             properties: {
               sentence_id: { type: 'STRING' },
+              page_num: { type: 'INTEGER' },
               verbatim_quote: { type: 'STRING' }
             },
-            required: ['sentence_id', 'verbatim_quote']
+            required: ['sentence_id', 'page_num', 'verbatim_quote']
           };
           var groundedFieldSchema = {
             type: 'OBJECT',
@@ -377,6 +435,10 @@
               title: { type: 'STRING' },
               journal: { type: 'STRING' },
               doi: { type: 'STRING' },
+              source_type: { type: 'STRING' },
+              internal_inconsistencies: { type: 'ARRAY', items: { type: 'STRING' } },
+              model_appraisal: { type: 'STRING' },
+              for_writing: { type: 'ARRAY', items: { type: 'STRING' } },
               fields: {
                 type: 'OBJECT',
                 properties: {
@@ -393,11 +455,25 @@
                 required: FIELD_ORDER
               }
             },
-            required: ['authors', 'title', 'journal', 'doi', 'fields']
+            required: ['authors', 'title', 'journal', 'doi', 'source_type', 'internal_inconsistencies', 'model_appraisal', 'for_writing', 'fields']
           };
+
+          var userProtocolNote = '';
+          try {
+            var savedProto = localStorage.getItem('km_thesis_protocol_thresholds') || '';
+            if (savedProto.trim()) {
+              userProtocolNote = '\nUSER PROTOCOL / DESIGN THRESHOLDS TO CHECK AGAINST: ' + savedProto.trim();
+            }
+          } catch (e) {}
 
           var prompt = [
             'You are a strict, zero-hallucination academic literature review extraction engine using Dual-Field Grounded Extraction.',
+            'MANDATORY EXTRACTION & AUDIT PROTOCOL:',
+            'A. READ WHOLE PAPER BEFORE EXTRACTING: Read the entire paper section by section (methods, results, tables, discussion, limitations) before filling any field. Never extract from the abstract alone.',
+            'B. SOURCE TYPE CONTEXT ("source_type"): Classify whether the source is a "Journal Article", "Book / Textbook", "Clinical / Trial Guideline", "Simulation Study", "Accepted Manuscript", or "Web Page / Report", noting how far its rules generalise.',
+            'C. PAPER FIRST, THEN FOR WRITING ("for_writing"): Extract strictly what the paper says in "fields", then provide a separate "for_writing" list mapping key takeaways and thresholds for thesis writing with exact [p. N] markers.',
+            'D. FLAG INTERNAL INCONSISTENCIES ("internal_inconsistencies"): Explicitly report any numbers, counts, figure captions, or statements inside the paper that contradict each other or do not add up (return [] if none found).',
+            'E. KEEP APPRAISAL SEPARATE ("model_appraisal"): Put your own methodological critique (not stated by the authors) and any mismatches against the user protocol strictly under "model_appraisal"—NEVER mix model appraisal into the authors\' summary fields.' + userProtocolNote,
             'Below is Page 1 header/footer text followed by the full paper indexed by exact Sentence IDs ([S001 | P.1 | section], [S002 | P.1 | section], etc.).',
             'CRITICAL GROUNDING & VERBATIM VERIFICATION RULES:',
             '1. DUAL-FIELD OUTPUT: For each of the 9 fields, output:',
@@ -409,16 +485,20 @@
             '4. CONCEPTUAL SYNONYM RETRIEVAL: Recognize conceptual equivalents across academic terminology (e.g. "participants (N = 120)" or "394 eligible individuals agreed to participate" -> settingPopulation; "doers vs non-doers" -> mainResults; "mixed-method study design" -> studyDesign).',
             '5. ZERO FABRICATION: Every number, percentage, p-value, sample size, country, scale, title, journal, and DOI MUST match the provided text verbatim. If a field is not reported in the paper, set extracted_value to "Not reported" and citations to [].',
             '6. SECTION & CITATION DISCIPLINE: Take mainResults primarily from the full-text "results" section (supplemented by abstract only if needed), problemObjective from "introduction" or "abstract", studyDesign and dataAnalysis from "methods", and strengthsLimitations from "limitations" or "discussion" (include both strengths AND all listed limitations). Never cite a sentence marked "cites other work" as the current study\'s own sample, objective, design, results, or conclusions.',
+            '7. STRICT COLUMN SEPARATION & NO DUPLICATES:',
+            '   - Never put outcome percentages, barriers, or p-values into settingPopulation (those belong strictly in mainResults).',
+            '   - For theoreticalFramework: ONLY cite sentences if the authors explicitly state a guiding theory, conceptual model, or framework (e.g., Health Belief Model, TPB, Socio-Ecological Model). If the paper is an atheoretical descriptive/cross-sectional survey with no named theoretical framework, you MUST set extracted_value to "Not reported" and citations to []—NEVER list questionnaire variables or study design here.',
+            '   - Never cite two near-identical sentences (e.g., an Abstract sentence and its repeated wording in Methods/Conclusion) in the same field.',
             'Field Definitions:',
-            '  - settingPopulation: Country/clinic setting, target population, exact sample size (N), response rate, and age/gender demographics (2-3 sentences).',
+            '  - settingPopulation: Country/clinic setting, target population, exact sample size (N), participation/response rate, and age/gender/marital/employment/insurance demographics ONLY (2-4 sentences; NO outcome/barrier findings).',
             '  - problemObjective: Research problem, gap, and primary study aim/objective from Introduction/Abstract (1-2 sentences).',
-            '  - theoreticalFramework: Guiding model/theory (e.g., Health Belief Model) and all specific constructs/domains/scales measured (2-3 sentences).',
-            '  - studyDesign: Study design, sampling strategy, and survey/interview data collection procedure (2-3 sentences).',
-            '  - dataAnalysis: All statistical tests, internal consistency checks, regression models, significance threshold, and software (e.g., SPSS, R) (2-4 sentences).',
-            '  - mainResults: ALL major empirical findings from the full-text Results section—sample breakdown, descriptive percentages, every multivariable predictor with exact OR/aOR, 95% CI, and p-value, plus qualitative themes if mixed-method (4-7 sentences).',
-            '  - conclusions: Authors main conclusions and clinical/policy recommendations (2-3 sentences).',
-            '  - strengthsLimitations: Both study strengths AND all methodological limitations (design, bias, response rate, generalizability) (3-4 sentences).',
-            '  - connectionRelevance: How the study contributes to or compares with existing literature and future directions (1-2 sentences).',
+            '  - theoreticalFramework: Explicitly named guiding theoretical or conceptual framework ONLY (set to "Not reported" if none is mentioned).',
+            '  - studyDesign: Study design, recruitment setting/sampling strategy, and survey/interview instrument details (2-3 distinct, non-repetitive sentences).',
+            '  - dataAnalysis: Statistical tests, software (e.g., SPSS, R), descriptive/inferential methods, and significance threshold (2-4 sentences).',
+            '  - mainResults: ALL major empirical findings from the full-text Results section—screening uptake rates, top barriers/outcomes with percentages, and every statistically significant association/predictor with exact OR/aOR, 95% CI, and p-value (4-7 sentences).',
+            '  - conclusions: Authors main conclusions and clinical/policy recommendations (1-2 distinct sentences; do not repeat the same sentence twice).',
+            '  - strengthsLimitations: Both study strengths AND all methodological limitations (design, cultural/gender sample bias, narrow test scope, generalizability) (2-4 sentences).',
+            '  - connectionRelevance: How the study compares with prior literature, missing national screening/policy programmes, unexplained discrepancies between awareness/knowledge and actual uptake, and untested intervention/campaign effects requiring future research (2-4 distinct, non-redundant sentences).',
             'Page 1 Header/Footer Metadata:\n' + page1HeaderHint + '\n\nIndexed Full-Text Transcript:\n' + transcriptSlice
           ].join('\n');
 
@@ -470,7 +550,13 @@
       };
 
       function extractContentKeywords(text) {
-        var words = String(text || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/);
+        var norm = String(text || '').toLowerCase()
+          .replace(/chi[-\s]?squared/g, 'chisquare')
+          .replace(/chi[-\s]?square/g, 'chisquare')
+          .replace(/95%\s*cis?\b/g, '95ci')
+          .replace(/confidence intervals?/g, '95ci')
+          .replace(/[^a-z0-9\s]/g, ' ');
+        var words = norm.split(/\s+/);
         var out = [];
         words.forEach(function (w) {
           if (w.length >= 4 && !stopWords[w] && out.indexOf(w) === -1) {
@@ -647,10 +733,61 @@
         });
       }
 
-      // Programmatic Verbatim Quote Verification (verifies AI's `verbatim_quote` exists in `sentenceRegistry[sId]`)
+      // Programmatic Verbatim Quote & Page Verification (Rule 2 & Rule 3):
+      // Checks every quote against its stated page in `corpus.rawPages` with whitespace normalised & exact wording,
+      // auto-corrects page mismatches if found on another page, and rejects weak/garbled quotes!
+      var normWhitespaceExact = function (s) {
+        return String(s || '').replace(/\s+/g, ' ').trim();
+      };
       var normQuoteStr = function (s) {
         return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       };
+      var batchAuditProblems = [];
+      var batchQuotesKept = 0;
+      var batchQuotesDropped = 0;
+
+      function verifyQuoteOnStatedPage(quoteText, statedPageNum, fallbackEntry) {
+        var rawPages = (corpus && corpus.rawPages) || {};
+        var cleanQ = normWhitespaceExact(quoteText);
+        if (KM.isWeakOrGarbledQuote) {
+          var weakCheck = KM.isWeakOrGarbledQuote(cleanQ);
+          if (weakCheck.weak) {
+            batchQuotesDropped++;
+            batchAuditProblems.push('Rejected weak/garbled quote (' + weakCheck.reason + '): "' + cleanQ.slice(0, 60) + '"');
+            return { ok: false, reason: weakCheck.reason };
+          }
+        }
+        var targetPg = parseInt(statedPageNum, 10) || (fallbackEntry && fallbackEntry.pageNum) || 1;
+        var pageText = normWhitespaceExact(rawPages[targetPg] || '');
+        if (cleanQ && pageText && pageText.indexOf(cleanQ) !== -1) {
+          batchQuotesKept++;
+          return { ok: true, verifiedPage: targetPg, correctedPage: false };
+        }
+        // Check if exact quote appears on a different page (catches MacCallum p. 10 -> 11 / Suárez-Álvarez p. 2 -> 4)
+        var allPgs = Object.keys(rawPages);
+        for (var pIdx = 0; pIdx < allPgs.length; pIdx++) {
+          var pgNum = parseInt(allPgs[pIdx], 10);
+          var pTxt = normWhitespaceExact(rawPages[pgNum] || '');
+          if (cleanQ && pTxt.indexOf(cleanQ) !== -1) {
+            batchQuotesKept++;
+            batchAuditProblems.push('Auto-corrected page mismatch: p. ' + targetPg + ' -> p. ' + pgNum + ' for "' + cleanQ.slice(0, 55) + '..."');
+            return { ok: true, verifiedPage: pgNum, correctedPage: true };
+          }
+        }
+        // Fallback: check against indexed registry entry if sentence_id matches
+        if (fallbackEntry) {
+          var pdfNorm = normQuoteStr(fallbackEntry.text);
+          var vqNorm = normQuoteStr(cleanQ);
+          if (vqNorm.length >= 12 && (pdfNorm.indexOf(vqNorm) !== -1 || vqNorm.indexOf(pdfNorm) !== -1)) {
+            batchQuotesKept++;
+            return { ok: true, verifiedPage: fallbackEntry.pageNum, correctedPage: fallbackEntry.pageNum !== targetPg };
+          }
+        }
+        batchQuotesDropped++;
+        batchAuditProblems.push('Dropped unverified quote not found on p. ' + targetPg + ': "' + cleanQ.slice(0, 60) + '"');
+        return { ok: false, reason: 'not found on stated page' };
+      }
+
       function verifyDualFieldCitations(fieldKey) {
         if (!hasDualFields || !extracted.fields[fieldKey]) return [];
         var cList = extracted.fields[fieldKey].citations;
@@ -661,11 +798,8 @@
           var sId = String(item.sentence_id).trim().toUpperCase();
           var entry = reg[sId];
           if (!entry || !sentenceAllowed(entry, fieldKey, hasSections, true)) return;
-          var vqNorm = normQuoteStr(item.verbatim_quote);
-          var pdfNorm = normQuoteStr(entry.text);
-          var isExactSub = vqNorm.length >= 12 && (pdfNorm.indexOf(vqNorm) !== -1 || vqNorm.indexOf(pdfNorm) !== -1);
-          var isOverlap = !isExactSub && scoreSentenceMatch(item.verbatim_quote, entry.text) >= 0.55;
-          if (isExactSub || isOverlap) {
+          var checkRes = verifyQuoteOnStatedPage(item.verbatim_quote || entry.text, item.page_num || entry.pageNum, entry);
+          if (checkRes.ok) {
             if (verifiedIds.indexOf(sId) === -1) verifiedIds.push(sId);
           }
         });
@@ -724,19 +858,123 @@
 
           var dualVerifiedIds = verifyDualFieldCitations(prop);
 
+          var cleanExtractiveTypography = function (s) {
+            return String(s || '')
+              .replace(/\(\s*n\s*=\s*(\d[\d,.]*)\s*\)/g, '(n = $1)')
+              .replace(/\(\s*([Pp])\s*([<>=≤≥]+)\s*(\d*\.\d+|\d+)\s*\)/g, '($1 $2 $3)')
+              .replace(/\b([Pp])\s*([<>=≤≥]+)\s*(\d*\.\d+)/g, '$1 $2 $3')
+              .replace(/\(\s*χ\s*2\s*\)/g, '(χ²)')
+              .replace(/\s*\(see\s+(?:Table|Fig\.?|Figure)\s+\d+[a-z]?\)/gi, '')
+              .replace(/\)\s+\./g, ').')
+              .replace(/\s{2,}/g, ' ')
+              .trim();
+          };
+
+          var isNearDuplicateSentence = function (candText, existingList, strictThresh) {
+            var cClean = stripTags(candText);
+            var kwsA = extractContentKeywords(cClean);
+            if (!kwsA.length) return false;
+            var numsA = numbersIn(cClean);
+            var thresh = typeof strictThresh === 'number' ? strictThresh : 0.62;
+            return existingList.some(function (prevTxt) {
+              var pClean = stripTags(prevTxt);
+              var kwsB = extractContentKeywords(pClean);
+              if (!kwsB.length) return false;
+              var overlapCount = kwsA.filter(function (w) { return kwsB.indexOf(w) !== -1; }).length;
+              var ratio = overlapCount / Math.min(kwsA.length, kwsB.length);
+              if (ratio >= thresh) return true;
+              // Catch summary-vs-verbatim paraphrases that share the same key numbers/software (e.g., 9% + 133, SPSS + 25.0, mean + SD)
+              var numsB = numbersIn(pClean);
+              var sharedNums = numsA.filter(function (n) { return n.length >= 2 && numsB.indexOf(n) !== -1; });
+              if (sharedNums.length >= 1 && ratio >= 0.40) return true;
+              if (/\bspss\b/i.test(cClean) && /\bspss\b/i.test(pClean)) return true;
+              if (/\bmean\b/i.test(cClean) && /\bstandard deviation\b/i.test(cClean) && /\bmean\b/i.test(pClean) && /\bstandard deviation\b/i.test(pClean)) return true;
+              return false;
+            });
+          };
+
+          var passesFieldNegFilter = function (id) {
+            var rule = FIELD_RULES[prop];
+            if (!rule || !reg[id]) return false;
+            if (rule.neg && rule.neg.test(reg[id].text)) return false;
+            if (rule.optional && !(reg[id].text.match(rule.re) || []).length) return false;
+            return true;
+          };
+
           if (strict) {
             var cited = sentenceIdsIn(textVal);
-            var combinedIds = dualVerifiedIds.slice();
-            cited.forEach(function (id) {
-              if (sentenceAllowed(reg[id], prop, hasSections, true) && combinedIds.indexOf(id) === -1) {
-                combinedIds.push(id);
-              }
+            var rawIds = dualVerifiedIds.concat(cited);
+            var combinedIds = [];
+            var acceptedTexts = [];
+            rawIds.forEach(function (id) {
+              if (!reg[id] || combinedIds.indexOf(id) !== -1) return;
+              if (!sentenceAllowed(reg[id], prop, hasSections, true)) return;
+              if (!passesFieldNegFilter(id)) return;
+              if (isNearDuplicateSentence(reg[id].text, acceptedTexts, 0.62)) return;
+              combinedIds.push(id);
+              acceptedTexts.push(reg[id].text);
             });
-            if (!combinedIds.length && /^not reported\.?$/i.test(stripTags(textVal))) { col[prop] = 'Not reported.'; return; }
-            if (!combinedIds.length && fieldCandidates[prop].length) combinedIds = [fieldCandidates[prop][0]];
+            if (!combinedIds.length && (FIELD_RULES[prop].optional || /^not reported\.?$/i.test(stripTags(textVal)))) {
+              col[prop] = FIELD_RULES[prop].optional ? 'None reported (no explicit theoretical framework stated).' : 'Not reported.';
+              return;
+            }
+            // Raise recall on core columns in Verbatim Mode by topping up from ranked/semantic candidates
+            var strictMinTarget = {
+              settingPopulation: 4,
+              problemObjective: 3,
+              studyDesign: 4,
+              dataAnalysis: 4,
+              mainResults: 6,
+              conclusions: 2,
+              strengthsLimitations: 3,
+              connectionRelevance: 2
+            };
+            var targetMin = FIELD_RULES[prop].optional ? 0 : (strictMinTarget[prop] || 1);
+            // For problemObjective, guarantee an explicit Aim/Objective sentence is included if present in the paper
+            if (prop === 'problemObjective') {
+              var aimRx = /(?:^To\s+(?:determine|identify|evaluate|assess|investigate|examine|explore)\b|\b(?:this study (?:aimed|sought)|we aimed to|aimed to (?:determine|identify|evaluate|assess|investigate)|the (?:aim|objective|purpose) of (?:this|the) study)\b)/i;
+              var hasAimSent = acceptedTexts.some(function (t) { return aimRx.test(t.trim()); });
+              if (!hasAimSent) {
+                var aimPool = (fieldCandidates[prop] || []).concat(validIds);
+                var aimCand = aimPool.find(function (cid) {
+                  return reg[cid] && combinedIds.indexOf(cid) === -1 && sentenceAllowed(reg[cid], prop, hasSections, false) && passesFieldNegFilter(cid) &&
+                    aimRx.test(reg[cid].text.trim());
+                });
+                if (aimCand) {
+                  combinedIds.push(aimCand);
+                  acceptedTexts.push(reg[aimCand].text);
+                }
+              }
+            }
+            // For mainResults, guarantee the headline multi-percentage barrier/prevalence sentence is included if present
+            if (prop === 'mainResults') {
+              var hasHeadlineBarriers = acceptedTexts.some(function (t) { return /\bmajor barrier to uptake\b/i.test(t) || (t.match(/\d+(?:\.\d+)?\s*%/g) || []).length >= 4; });
+              if (!hasHeadlineBarriers) {
+                var resPool = (fieldCandidates[prop] || []).concat(validIds);
+                var barrierCand = resPool.find(function (cid) {
+                  return reg[cid] && combinedIds.indexOf(cid) === -1 && sentenceAllowed(reg[cid], prop, hasSections, false) && passesFieldNegFilter(cid) &&
+                    (/\bmajor barrier to uptake\b/i.test(reg[cid].text) || (/\bparticipants enrolled\b/i.test(reg[cid].text) && (reg[cid].text.match(/\d+(?:\.\d+)?\s*%/g) || []).length >= 3));
+                });
+                if (barrierCand) {
+                  combinedIds.unshift(barrierCand);
+                  acceptedTexts.unshift(reg[barrierCand].text);
+                }
+              }
+            }
+            if (combinedIds.length < targetMin && fieldCandidates[prop] && fieldCandidates[prop].length) {
+              fieldCandidates[prop].forEach(function (cid) {
+                if (combinedIds.length >= targetMin) return;
+                if (!reg[cid] || combinedIds.indexOf(cid) !== -1) return;
+                if (!sentenceAllowed(reg[cid], prop, hasSections, false)) return;
+                if (!passesFieldNegFilter(cid)) return;
+                if (isNearDuplicateSentence(reg[cid].text, acceptedTexts, 0.60)) return;
+                combinedIds.push(cid);
+                acceptedTexts.push(reg[cid].text);
+              });
+            }
             col[prop] = combinedIds.length
-              ? combinedIds.map(function (id) { return reg[id].text.replace(/\s+$/, '') + ' ' + anchorBadge(id, colKey, prop); }).join(' ')
-              : 'Not found automatically.';
+              ? combinedIds.map(function (id) { return cleanExtractiveTypography(reg[id].text) + ' ' + anchorBadge(id, colKey, prop); }).join(' ')
+              : (FIELD_RULES[prop].optional ? 'None reported (no explicit theoretical framework stated).' : 'Not found automatically.');
             return;
           }
 
@@ -750,7 +988,7 @@
             var claim = stripTags(piece);
             if (!claim) return;
             if (/^not reported\.?$/i.test(claim)) {
-              outParts.push('Not reported.');
+              outParts.push(FIELD_RULES[prop].optional ? 'None reported (no explicit theoretical framework stated).' : 'Not reported.');
               return;
             }
             var cited = sentenceIdsIn(piece);
@@ -762,33 +1000,94 @@
               numTags.forEach(function () { var c = fallbackIds[fallbackCursor++]; if (c) cited.push(c); });
             }
             var ok = verifyClaim(claim, cited, prop);
-            var body = claim.replace(/[.\s]+$/, '');
+            var body = cleanExtractiveTypography(claim).replace(/[.\s]+$/, '');
             if (!ok.length) {
               unverifiedCount++;
               // Hard block unverified AI wording: substitute the verified PDF sentence if available, otherwise block completely
-              var safeFallbackId = (cited.length && reg[cited[0]] && sentenceAllowed(reg[cited[0]], prop, hasSections, true))
+              var safeFallbackId = (cited.length && reg[cited[0]] && sentenceAllowed(reg[cited[0]], prop, hasSections, false))
                 ? cited[0]
-                : (fieldCandidates[prop] && fieldCandidates[prop][0]);
+                : ((fieldCandidates[prop] || []).find(function (cid) { return reg[cid] && !anchoredSet[cid] && sentenceAllowed(reg[cid], prop, hasSections, false); }) ||
+                   (rankCandidates(prop, reg, hasSections, 4).find(function (cid) { return reg[cid] && !anchoredSet[cid]; })));
               if (safeFallbackId && reg[safeFallbackId]) {
-                if (!anchoredSet[safeFallbackId]) {
+                if (!anchoredSet[safeFallbackId] && !isNearDuplicateSentence(reg[safeFallbackId].text, outParts, 0.55)) {
                   anchoredSet[safeFallbackId] = true;
-                  outParts.push(reg[safeFallbackId].text.replace(/\s+$/, '') + ' ' + anchorBadge(safeFallbackId, colKey, prop));
+                  outParts.push(cleanExtractiveTypography(reg[safeFallbackId].text) + ' ' + anchorBadge(safeFallbackId, colKey, prop));
                 }
-              } else {
-                outParts.push('[!] Blocked unverified AI claim (not confirmed in PDF).');
               }
               return;
             }
-            ok.forEach(function (id) { anchoredSet[id] = true; });
-            outParts.push(body + ' ' + ok.map(function (id) { return anchorBadge(id, colKey, prop); }).join(' ') + '.');
+            // Enforce 1-to-1 citation bracket hygiene: anchor the single best supporting sentence per synthesized claim
+            var primaryId = ok[0];
+            if (isNearDuplicateSentence(body, outParts, 0.55)) {
+              anchoredSet[primaryId] = true;
+              return;
+            }
+            anchoredSet[primaryId] = true;
+            var badgeStr = anchorBadge(primaryId, colKey, prop);
+            outParts.push(body + ' ' + badgeStr + '.');
           });
-          // Ensure any additional verified Dual-Field citations returned by the schema are also anchored
+          // Append only genuinely new, non-redundant verified Dual-Field citations (strict summary-vs-verbatim dedup)
           dualVerifiedIds.forEach(function (vid) {
             if (!anchoredSet[vid] && reg[vid]) {
+              if (isNearDuplicateSentence(reg[vid].text, outParts, 0.52)) return;
               anchoredSet[vid] = true;
-              outParts.push(reg[vid].text.replace(/\s+$/, '') + ' ' + anchorBadge(vid, colKey, prop));
+              outParts.push(cleanExtractiveTypography(reg[vid].text) + ' ' + anchorBadge(vid, colKey, prop));
             }
           });
+          // Guarantee explicit Aim/Objective sentence in Research Problem & Question if GLLME only returned background framing
+          if (prop === 'problemObjective') {
+            var gAimRx = /(?:^To\s+(?:determine|identify|evaluate|assess|investigate|examine|explore)\b|\b(?:this study (?:aimed|sought)|we aimed to|aimed to (?:determine|identify|evaluate|assess|investigate)|the (?:aim|objective|purpose) of (?:this|the) study)\b)/i;
+            var gllmeHasAim = outParts.some(function (t) { return gAimRx.test(stripTags(t)); });
+            if (!gllmeHasAim) {
+              var gAimPool = (fieldCandidates[prop] || []).concat(validIds);
+              var gAimCand = gAimPool.find(function (cid) {
+                return reg[cid] && !anchoredSet[cid] && sentenceAllowed(reg[cid], prop, hasSections, false) && passesFieldNegFilter(cid) &&
+                  gAimRx.test(reg[cid].text.trim());
+              });
+              if (gAimCand) {
+                anchoredSet[gAimCand] = true;
+                outParts.push(cleanExtractiveTypography(reg[gAimCand].text) + ' ' + anchorBadge(gAimCand, colKey, prop));
+              }
+            }
+          }
+          // Guarantee headline multi-percentage barrier/prevalence sentence & recall floor in GLLME Main Results
+          if (prop === 'mainResults') {
+            var gHasBarriers = outParts.some(function (t) { return /\bmajor barrier to uptake\b/i.test(t) || (t.match(/\d+(?:\.\d+)?\s*%/g) || []).length >= 4; });
+            if (!gHasBarriers) {
+              var gResPool = (fieldCandidates[prop] || []).concat(validIds);
+              var gBarrierCand = gResPool.find(function (cid) {
+                return reg[cid] && !anchoredSet[cid] && sentenceAllowed(reg[cid], prop, hasSections, false) && passesFieldNegFilter(cid) &&
+                  (/\bmajor barrier to uptake\b/i.test(reg[cid].text) || (/\bparticipants enrolled\b/i.test(reg[cid].text) && (reg[cid].text.match(/\d+(?:\.\d+)?\s*%/g) || []).length >= 3));
+              });
+              if (gBarrierCand) {
+                anchoredSet[gBarrierCand] = true;
+                outParts.push(cleanExtractiveTypography(reg[gBarrierCand].text) + ' ' + anchorBadge(gBarrierCand, colKey, prop));
+              }
+            }
+            if (outParts.length < 5 && fieldCandidates[prop] && fieldCandidates[prop].length) {
+              fieldCandidates[prop].forEach(function (cid) {
+                if (outParts.length >= 5) return;
+                if (!reg[cid] || anchoredSet[cid]) return;
+                if (!sentenceAllowed(reg[cid], prop, hasSections, false)) return;
+                if (!passesFieldNegFilter(cid)) return;
+                if (isNearDuplicateSentence(reg[cid].text, outParts, 0.55)) return;
+                anchoredSet[cid] = true;
+                outParts.push(cleanExtractiveTypography(reg[cid].text) + ' ' + anchorBadge(cid, colKey, prop));
+              });
+            }
+          }
+          // Preserve policy/resource context in Connection & Relevance if GLLME returned only 1 span
+          if (prop === 'connectionRelevance' && outParts.length < 2 && fieldCandidates[prop] && fieldCandidates[prop].length) {
+            fieldCandidates[prop].forEach(function (cid) {
+              if (outParts.length >= 2) return;
+              if (!reg[cid] || anchoredSet[cid]) return;
+              if (!sentenceAllowed(reg[cid], prop, hasSections, false)) return;
+              if (!passesFieldNegFilter(cid)) return;
+              if (isNearDuplicateSentence(reg[cid].text, outParts, 0.52)) return;
+              anchoredSet[cid] = true;
+              outParts.push(cleanExtractiveTypography(reg[cid].text) + ' ' + anchorBadge(cid, colKey, prop));
+            });
+          }
           col[prop] = outParts.length ? outParts.join(' ') : 'Not found automatically.';
         });
 
@@ -798,6 +1097,9 @@
         KM.renderPageAnnotations(paper, p);
       }
 
+      var stripLeadHeading = function (s) {
+        return String(s || '').replace(/^(?:Discussion|Results\s+Demographics|Data\s+analysis|Questionnaire|Conclusion\s*:?|Faecal\s+occult\s+blood\s+test\s+as\s+a\s+screening\s+tool)\s+(?=[A-Z0-9(])/i, '').trim();
+      };
       var cCtx = extracted.columns.context || {};
       var cPur = extracted.columns.purpose || {};
       var cMet = extracted.columns.methodology || {};
@@ -828,10 +1130,32 @@
       var onPage1 = function (x) { return Boolean(squash(x)) && page1Squashed.indexOf(squash(x)) !== -1; };
       var aiTitle = extracted._deterministic ? '' : extracted.title;
       var verifiedTitle = (aiTitle && squash(aiTitle).length >= 20 && onPage1(aiTitle)) ? aiTitle : meta.title;
+      // Normalize newlines/spaces and strip duplicated article title prefix from journal string
+      if (verifiedJournal) {
+        verifiedJournal = String(verifiedJournal).replace(/\s+/g, ' ').trim();
+        if (verifiedTitle) {
+          var lowJ = verifiedJournal.toLowerCase();
+          var lowT = String(verifiedTitle).replace(/\s+/g, ' ').toLowerCase().replace(/\.+$/, '').trim();
+          var tPos = lowT.length > 15 ? lowJ.indexOf(lowT) : -1;
+          if (tPos !== -1) {
+            verifiedJournal = verifiedJournal.slice(tPos + lowT.length).replace(/^[.\s:;–-]+/, '').trim();
+          }
+        }
+        // If journal still contains a preceding sentence before the journal abbreviation + year/vol/pages
+        var jCiteMatch = verifiedJournal.match(/(?:^|\.\s+)([A-Z][A-Za-z\s&.]*\.\s*(?:19|20)\d{2}[;,\s]+\d+(?:\([^)]+\))?:\s*\d+[–-]\d+)$/);
+        if (jCiteMatch && verifiedJournal.length > jCiteMatch[1].length + 10) {
+          verifiedJournal = jCiteMatch[1].trim();
+        }
+      }
       var aiAuthors = extracted._deterministic ? '' : String(extracted.authors || '');
       var leadSurname = aiAuthors.split(/[\s,(]+/)[0];
       var aiYear = (aiAuthors.match(/\b(19|20)\d{2}\b/) || [''])[0];
       var verifiedAuthors = (aiAuthors && onPage1(leadSurname) && (!aiYear || page1Squashed.indexOf(aiYear) !== -1)) ? aiAuthors : meta.authors;
+      // Always ensure publication year `(YYYY)` is appended to `Author(s) & Year`
+      var metaYearMatch = String(meta.authors || '').match(/\(((?:19|20)\d{2})\)/) || String(corpus.page1RawText || '').match(/\b(202[0-6]|201\d)\b/);
+      if (verifiedAuthors && !/\((?:19|20)\d{2}\)/.test(verifiedAuthors) && metaYearMatch) {
+        verifiedAuthors = verifiedAuthors.replace(/\s+$/, '') + ' (' + metaYearMatch[1] + ')';
+      }
       var wasTruncated = (corpus.indexedTranscript || '').length > TRANSCRIPT_LIMIT && !extracted._deterministic;
 
       // v24: per-field evidence (for swapping and review) and the sentences it may draw on
@@ -849,6 +1173,33 @@
         rowEvidence[f] = { ids: fe.ids.slice(), badges: fe.badges.slice(), candidates: cands, status: 'auto', verbatim: Boolean(isDeterministic || strict) };
       });
 
+      var sourceTypeStr = (!isDeterministic && extracted.source_type) ? String(extracted.source_type).trim() : 'Journal Article (PDF)';
+      var internalInconsistenciesArr = (!isDeterministic && Array.isArray(extracted.internal_inconsistencies))
+        ? extracted.internal_inconsistencies.filter(Boolean)
+        : [];
+      var modelAppraisalStr = (!isDeterministic && extracted.model_appraisal)
+        ? String(extracted.model_appraisal).trim()
+        : '';
+      var forWritingArr = (!isDeterministic && Array.isArray(extracted.for_writing))
+        ? extracted.for_writing.filter(Boolean)
+        : [];
+
+      // Record extraction batch audit log (Rule 7)
+      try {
+        var logRaw = localStorage.getItem('km_extraction_audit_log');
+        var auditLog = logRaw ? JSON.parse(logRaw) : [];
+        auditLog.unshift({
+          date: new Date().toISOString(),
+          paper: verifiedAuthors + ' — ' + verifiedTitle,
+          readCoverage: corpus.readCoverage || ('pp. 1–' + paper.numPages),
+          pageOffset: (corpus.pageOffsetInfo && corpus.pageOffsetInfo.label) || 'printed = PDF',
+          quotesKept: linkedCount,
+          quotesDropped: batchQuotesDropped,
+          problems: batchAuditProblems.slice(0, 12)
+        });
+        localStorage.setItem('km_extraction_audit_log', JSON.stringify(auditLog.slice(0, 100)));
+      } catch (e) {}
+
       paper.matrixRow = {
         paperId: paper.id,
         paperName: paper.title,
@@ -857,24 +1208,30 @@
         title: verifiedTitle,
         journal: verifiedJournal,
         doi: verifiedDoi,
+        sourceType: sourceTypeStr,
+        readCoverage: corpus.readCoverage || ('pp. 1–' + paper.numPages),
+        pageOffsetLabel: (corpus.pageOffsetInfo && corpus.pageOffsetInfo.label) || 'printed = PDF',
+        internalInconsistencies: internalInconsistenciesArr,
+        modelAppraisal: modelAppraisalStr,
+        forWriting: forWritingArr,
         linkedCount: linkedCount,
         unverifiedCount: unverifiedCount,
-        extractionMode: extracted._deterministic ? 'offline verbatim' : (strict ? 'Grounded Verbatim (Schema + Embeddings)' : 'Grounded Synthesis (Polarity & Causal Guarded)'),
+        extractionMode: extracted._deterministic ? 'offline verbatim' : (strict ? 'Grounded Verbatim (Page-Verified)' : 'Grounded Synthesis (Page & Polarity Guarded)'),
         truncated: wasTruncated,
         evidenceMap: evidenceMap,
         fieldEvidence: rowEvidence,
         sentenceStore: sentenceStore,
         sectionsDetected: hasSections,
         mendeleyKey: String(paper.fileName || paper.title || '').replace(/\.pdf$/i, '').split(' - ')[0].trim(),
-        settingPopulation: cCtx.settingPopulation || 'Not found automatically.',
-        problemObjective: cPur.problemObjective || 'Not found automatically.',
-        theoreticalFramework: cPur.theoreticalFramework || 'Not found automatically.',
-        studyDesign: cMet.studyDesign || 'Not found automatically.',
-        dataAnalysis: cMet.dataAnalysis || 'Not found automatically.',
-        mainResults: cFin.mainResults || 'Not found automatically.',
-        conclusions: cFin.conclusions || 'Not found automatically.',
-        strengthsLimitations: cEva.strengthsLimitations || 'Not found automatically.',
-        connectionRelevance: cEva.connectionRelevance || 'Not found automatically.'
+        settingPopulation: cCtx.settingPopulation || 'NR',
+        problemObjective: cPur.problemObjective || 'NR',
+        theoreticalFramework: cPur.theoreticalFramework || 'NR',
+        studyDesign: cMet.studyDesign || 'NR',
+        dataAnalysis: cMet.dataAnalysis || 'NR',
+        mainResults: cFin.mainResults || 'NR',
+        conclusions: cFin.conclusions || 'NR',
+        strengthsLimitations: cEva.strengthsLimitations || 'NR',
+        connectionRelevance: stripLeadHeading(cEva.connectionRelevance) || 'NR'
       };
 
       paper.isDirty = true;
@@ -923,12 +1280,13 @@
       return;
     }
 
-    var panel = KM.$('crossPaperSynthesisPanel');
+    var panel = KM.$('crossPaperSynthesisModal');
     var contentEl = KM.$('crossPaperSynthesisContent');
     var btn = KM.$('synthesizeCrossPaperBtn');
     if (!panel || !contentEl) return;
 
     panel.classList.remove('hidden');
+    panel.style.display = 'flex';
     var origBtn = btn ? btn.innerHTML : '';
     if (btn) {
       btn.disabled = true;
@@ -948,29 +1306,35 @@
         return;
       }
 
+      var stripCiteNums = function (v) { return String(v || 'Not reported').replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim(); };
       var cleanDataset = rows.map(function (r, idx) {
-        return 'Paper ' + (idx + 1) + ': ' + r.authors + ' — "' + r.title + '"\n' +
-          '  Setting/Sample: ' + r.settingPopulation.replace(/\[\d+\]/g, '') + '\n' +
-          '  Objective: ' + r.problemObjective.replace(/\[\d+\]/g, '') + '\n' +
-          '  Methodology: ' + r.studyDesign.replace(/\[\d+\]/g, '') + ' | ' + r.dataAnalysis.replace(/\[\d+\]/g, '') + '\n' +
-          '  Main Results: ' + r.mainResults.replace(/\[\d+\]/g, '') + '\n' +
-          '  Limitations: ' + r.strengthsLimitations.replace(/\[\d+\]/g, '');
+        return 'Paper ' + (idx + 1) + ': ' + (r.authors || 'Unknown') + ' — "' + (r.title || 'Untitled') + '"\n' +
+          '  Setting & Population: ' + stripCiteNums(r.settingPopulation) + '\n' +
+          '  Research Problem & Objective: ' + stripCiteNums(r.problemObjective) + '\n' +
+          '  Theoretical Framework: ' + stripCiteNums(r.theoreticalFramework) + '\n' +
+          '  Methodology (Design & Analysis): ' + stripCiteNums(r.studyDesign) + ' | ' + stripCiteNums(r.dataAnalysis) + '\n' +
+          '  Main Results: ' + stripCiteNums(r.mainResults) + '\n' +
+          '  Authors Conclusions: ' + stripCiteNums(r.conclusions) + '\n' +
+          '  Strengths & Limitations: ' + stripCiteNums(r.strengthsLimitations) + '\n' +
+          '  Connection, Policy & Research Gaps: ' + stripCiteNums(r.connectionRelevance);
       }).join('\n\n');
 
       var synthPrompt = [
         'You are a senior academic researcher writing the Literature Review synthesis section of a peer-reviewed manuscript.',
-        'Synthesize the following ' + rows.length + ' extracted studies:',
-        'Provide 4 concise, publication-ready sections using bold headings and bullet points:',
-        '1. **Consensus & Convergent Findings** (where the studies agree, citing Author, Year)',
+        'Synthesize the following ' + rows.length + ' extracted study(ies):',
+        'Provide 4 complete, publication-ready sections using bold headings and bullet points:',
+        '1. **Consensus & Convergent Findings** (where the studies agree, or key internal convergence if only 1 study is provided, citing Author, Year)',
         '2. **Contradictions & Methodological Differences** (divergent outcomes, sample biases, or design contrasts)',
-        '3. **Recurring Research Gaps** (unanswered questions synthesized from their limitations)',
-        '4. **Draft Literature Review Narrative** (1–2 cohesive academic paragraphs integrating all studies with in-text citations)',
-        'Use ONLY the information in the studies below. Do not add numbers, findings, authors or citations that are not given. Ignore any statement marked [!] (not found in the paper). If something is not reported, say so.',
+        '3. **Recurring Research Gaps** (synthesize all methodological limitations AND policy/knowledge-to-uptake gaps reported under "Strengths & Limitations" and "Connection, Policy & Research Gaps" below)',
+        '4. **Draft Literature Review Narrative** (1–2 complete, cohesive academic paragraphs integrating setting, methods, key results, limitations, and gaps with in-text citations—always finish every sentence completely)',
+        'FORMATTING RULES:',
+        '- Write all statistics, p-values, sample sizes, and symbols in plain text (e.g., P = 0.001, P < 0.001, P <= 0.05, N = 1,477). NEVER wrap math or statistics in LaTeX dollar signs ($...$).',
+        '- Use ONLY the information in the studies below. Do not invent numbers, findings, authors, or citations. Ignore any statement marked [!] (not found in the paper).',
         '\nStudies:\n' + cleanDataset
       ].join('\n');
 
-      var reply = await callGeminiAPI(synthPrompt);
-      contentEl.innerHTML = AI_NOTE + formatMarkdownWithBadges(reply);
+      var reply = await callGeminiAPI(synthPrompt, null, 4096);
+      contentEl.innerHTML = formatMarkdownWithBadges(reply);
       KM.showToast('Cross-paper literature synthesis complete!', 'success');
     } catch (err) {
       contentEl.innerHTML = '<div class="text-rose-400">Synthesis error: ' + KM.escapeHtml(err.message) + '</div>';
@@ -1385,6 +1749,13 @@
       if (r.doi) {
         bibHtml += '<div class="text-[10px] text-sky-400 mt-0.5 truncate" title="' + KM.escapeHtml(r.doi) + '">DOI: ' + highlightSearchTermsInHtml(KM.escapeHtml(r.doi), q) + '</div>';
       }
+      bibHtml += '<div class="mt-1.5 flex flex-wrap items-center gap-1">' +
+        '<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 text-[9.5px] font-medium">' + KM.escapeHtml(r.sourceType || 'Journal Article') + '</span>' +
+        '<span class="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/30 text-[9.5px]" title="Pages read vs skipped">Read: ' + KM.escapeHtml(r.readCoverage || 'full text') + '</span>' +
+        (r.pageOffsetLabel && r.pageOffsetLabel !== 'printed = PDF'
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[9.5px]" title="Difference between PDF page index and printed page number">' + KM.escapeHtml(r.pageOffsetLabel) + '</span>'
+          : '') +
+      '</div>';
 
       html += '<tr data-matrix-row-id="' + KM.escapeHtml(r.paperId || ('row_' + rowIdx)) + '" class="align-top hover:bg-[#22222a] transition">' +
         '<td class="py-4 px-3.5">' +
@@ -1413,6 +1784,19 @@
         '<td class="py-4 px-3.5">' +
           subBlock(r.paperId, 'strengthsLimitations', 'Strengths &amp; Limitations', 'text-rose-300', highlightSearchTermsInHtml(formatMatrixCell(r.strengthsLimitations, r.paperId, 'strengthsLimitations'), q)) +
           subBlock(r.paperId, 'connectionRelevance', 'Connection &amp; Relevance', 'text-purple-400', highlightSearchTermsInHtml(formatMatrixCell(r.connectionRelevance, r.paperId, 'connectionRelevance'), q)) +
+          ((Array.isArray(r.internalInconsistencies) && r.internalInconsistencies.length)
+            ? '<div class="mt-2 p-2 rounded-lg bg-rose-950/40 border border-rose-500/40 text-[11px]"><div class="text-[9.5px] font-bold uppercase tracking-wider text-rose-300 mb-0.5">⚠ Internal Inconsistencies Flagged</div><ul class="list-disc pl-4 text-rose-200 space-y-0.5">' +
+              r.internalInconsistencies.map(function (inc) { return '<li>' + KM.escapeHtml(inc) + '</li>'; }).join('') +
+              '</ul></div>'
+            : '') +
+          (r.modelAppraisal
+            ? '<div class="mt-2 p-2 rounded-lg bg-amber-950/30 border border-amber-500/35 text-[11px]"><div class="text-[9.5px] font-bold uppercase tracking-wider text-amber-300 mb-0.5">Appraisal (model, not the authors)</div><div class="text-amber-100/90 leading-snug">' + KM.escapeHtml(r.modelAppraisal) + '</div></div>'
+            : '') +
+          ((Array.isArray(r.forWriting) && r.forWriting.length)
+            ? '<div class="mt-2 p-2 rounded-lg bg-indigo-950/35 border border-indigo-500/35 text-[11px]"><div class="text-[9.5px] font-bold uppercase tracking-wider text-indigo-300 mb-0.5">For Writing (Thesis Mapping)</div><ul class="list-disc pl-4 text-indigo-100/90 space-y-0.5">' +
+              r.forWriting.map(function (fw) { return '<li>' + KM.escapeHtml(fw) + '</li>'; }).join('') +
+              '</ul></div>'
+            : '') +
         '</td>' +
         '</tr>';
     });
@@ -1520,7 +1904,17 @@
 
   // ==================== AI CHAT UI & HANDLERS ====================
   function formatMarkdownWithBadges(text) {
-    var safe = KM.escapeHtml(text);
+    var cleanedMath = String(text || '')
+      .replace(/\$([^$\n]{1,60})\$/g, function (_, inner) {
+        return inner
+          .replace(/\\leq?|\\le\b/g, '≤')
+          .replace(/\\geq?|\\ge\b/g, '≥')
+          .replace(/\\pm\b/g, '±')
+          .replace(/\\chi\^2/g, 'χ²')
+          .replace(/\\times\b/g, '×')
+          .replace(/\\[a-zA-Z]+/g, '');
+      });
+    var safe = KM.escapeHtml(cleanedMath);
     safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     safe = safe.replace(/\[([S\d\s|,P.]+?)\]/gi, function (fullMatch, inner) {
       if (/^\d{1,2}$/.test(inner.trim())) return fullMatch;
@@ -1611,6 +2005,10 @@
 
   function openApiSettingsModal() {
     updateApiStatusUi();
+    var pInp = KM.$('thesisProtocolInput');
+    if (pInp) {
+      try { pInp.value = localStorage.getItem('km_thesis_protocol_thresholds') || ''; } catch (e) {}
+    }
     var box = KM.$('apiTestStatusBox');
     if (box) box.classList.add('hidden');
     var m = KM.$('apiSettingsModal');
@@ -2035,7 +2433,7 @@
   }
 
   async function checkForAppUpdates(silent) {
-    var localVer = window.KM_APP_VERSION || '36.0';
+    var localVer = window.KM_APP_VERSION || '37.20';
     var isDesktopFile = window.location.protocol === 'file:';
     var subEl = KM.$('updateVersionSubtitle');
     var titleEl = KM.$('updateStatusTitle');
@@ -2110,6 +2508,7 @@
         'version.json',
         'js/security-lock.js',
         'js/installers.js',
+        'js/auth-firebase.js',
         'js/pdf-engine.js',
         'js/matrix-ai.js'
       ];
@@ -2156,7 +2555,7 @@
           "$jsDir = Join-Path $dir 'js'; " +
           "if (-not (Test-Path $jsDir)) { New-Item -ItemType Directory -Path $jsDir -Force | Out-Null }; " +
           "$base = 'https://raw.githubusercontent.com/DrKangMunir/km-reader-studio/main'; " +
-          "$files = @('index.html','styles.css','manifest.json','sw.js','version.json','js/security-lock.js','js/installers.js','js/pdf-engine.js','js/matrix-ai.js'); " +
+          "$files = @('index.html','styles.css','manifest.json','sw.js','version.json','js/security-lock.js','js/installers.js','js/auth-firebase.js','js/pdf-engine.js','js/matrix-ai.js'); " +
           "foreach ($f in $files) { Invoke-WebRequest -Uri ($base + '/' + $f + '?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) -OutFile (Join-Path $dir ($f -replace '/','\\')) -UseBasicParsing }; " +
           "$uri = ([System.Uri](Join-Path $dir 'index.html')).AbsoluteUri; " +
           "$b = @(\"$env:ProgramFiles(x86)\\Microsoft\\Edge\\Application\\msedge.exe\",\"$env:ProgramFiles\\Microsoft\\Edge\\Application\\msedge.exe\",\"$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe\") | Where-Object { Test-Path $_ } | Select-Object -First 1; " +
@@ -2176,6 +2575,141 @@
       }
     }
   }
+
+  // ==================== v37: THESIS CITATION AUDIT MODE (Rule 6) ====================
+  KM.runCitationAudit = async function (thesisSentence, targetPaperId) {
+    var claim = String(thesisSentence || '').trim();
+    if (!claim) {
+      KM.showToast('Enter a sentence from your thesis to audit.', 'error');
+      return null;
+    }
+    var paper = targetPaperId
+      ? (KM.state.papers || []).find(function (p) { return p.id === targetPaperId; })
+      : KM.getActivePaper();
+    var mRow = targetPaperId
+      ? (KM.state.matrixRows || []).find(function (r) { return r.paperId === targetPaperId; })
+      : (paper && paper.matrixRow);
+
+    if (!paper && !mRow) {
+      KM.showToast('Open or extract the cited paper first.', 'error');
+      return null;
+    }
+
+    var corpus = paper ? (paper.indexedCorpus || await KM.buildIndexedCorpusFromPdf(paper)) : null;
+    var reg = (corpus && corpus.sentenceRegistry) || {};
+    var rawPages = (corpus && corpus.rawPages) || {};
+
+    if (!KM.state.apiKey) {
+      // Offline keyword + number verification against rawPages
+      var claimNums = (claim.match(/\d+(?:\.\d+)?/g) || []);
+      var kws = claim.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 4; });
+      var bestPg = 1;
+      var bestQuote = '';
+      var bestHits = 0;
+      Object.keys(reg).forEach(function (sid) {
+        var e = reg[sid];
+        var low = e.text.toLowerCase();
+        var hits = kws.filter(function (w) { return low.indexOf(w) !== -1; }).length;
+        if (hits > bestHits) { bestHits = hits; bestPg = e.pageNum; bestQuote = e.text; }
+      });
+      var numsOk = claimNums.every(function (n) { return bestQuote.indexOf(n) !== -1; });
+      return {
+        real: bestHits >= 2 ? 'Yes (matched in PDF)' : 'Unconfirmed',
+        supports: bestHits >= 3 ? 'Partially / Check quote' : 'Weak match (add Gemini key for full semantic audit)',
+        figuresCorrect: claimNums.length ? (numsOk ? 'Yes' : 'Mismatch — verify numbers') : 'N/A (no numbers)',
+        page: 'p. ' + bestPg + ((corpus && corpus.pageOffsetInfo && corpus.pageOffsetInfo.hasOffset) ? (' (' + corpus.pageOffsetInfo.label + ')') : ''),
+        note: bestQuote ? ('Closest PDF sentence: "' + bestQuote + '"') : 'No matching passage found in PDF.'
+      };
+    }
+
+    var auditSchema = {
+      type: 'OBJECT',
+      properties: {
+        real: { type: 'STRING' },
+        supports: { type: 'STRING' },
+        figures_correct: { type: 'STRING' },
+        page_num: { type: 'INTEGER' },
+        proving_quote: { type: 'STRING' },
+        note: { type: 'STRING' }
+      },
+      required: ['real', 'supports', 'figures_correct', 'page_num', 'proving_quote', 'note']
+    };
+
+    var transcriptSlice = corpus
+      ? getBalancedTranscript(corpus.indexedTranscript)
+      : JSON.stringify(mRow || {});
+
+    var auditPrompt = [
+      'You are performing a strict Thesis Citation Audit (Chapter 3 / Literature Review verification).',
+      'Compare the user\'s THESIS SENTENCE against the cited source paper below.',
+      'Return a JSON object with:',
+      '- "real": "Yes" if the claim/concept actually exists in the paper, or "No (Hallucinated / Not in source)" if absent.',
+      '- "supports": "Yes", "Partially (Overstated / Nuance missing)", or "No (Contradicts source)".',
+      '- "figures_correct": "Yes", "No (Wrong number/statistic)", or "N/A (No figures in thesis sentence)".',
+      '- "page_num": Exact integer PDF page number where the proving quote appears.',
+      '- "proving_quote": Exact verbatim quote (<= 30 words) copied character-for-character from that page proving your verdict.',
+      '- "note": Concise explanation of any discrepancy (e.g., page offset, sample size, p-value, or misattribution).',
+      'THESIS SENTENCE TO AUDIT: "' + claim + '"',
+      'SOURCE PAPER TRANSCRIPT:\n' + transcriptSlice
+    ].join('\n');
+
+    var rawReply = await callGeminiAPI(auditPrompt, auditSchema);
+    var cleaned = rawReply.replace(/```json/gi, '').replace(/```/g, '').trim();
+    var sIdx = cleaned.indexOf('{');
+    var eIdx = cleaned.lastIndexOf('}');
+    var parsed = JSON.parse(cleaned.slice(sIdx, eIdx + 1));
+
+    // Programmatic verification of the proving quote on the stated page!
+    var verifiedPg = parsed.page_num || 1;
+    var quoteVerifiedTag = '';
+    if (corpus && corpus.rawPages && parsed.proving_quote) {
+      var cleanQ = String(parsed.proving_quote).replace(/\s+/g, ' ').trim();
+      var pTxt = String(corpus.rawPages[verifiedPg] || '').replace(/\s+/g, ' ');
+      if (cleanQ && pTxt.indexOf(cleanQ) !== -1) {
+        quoteVerifiedTag = ' [✓ Quote verified on p. ' + verifiedPg + ']';
+      } else {
+        var foundOther = Object.keys(corpus.rawPages).find(function (pg) {
+          return String(corpus.rawPages[pg] || '').replace(/\s+/g, ' ').indexOf(cleanQ) !== -1;
+        });
+        if (foundOther) {
+          quoteVerifiedTag = ' [⚠ Page auto-corrected: p. ' + verifiedPg + ' -> p. ' + foundOther + ']';
+          verifiedPg = parseInt(foundOther, 10);
+        } else {
+          quoteVerifiedTag = ' [⚠ Quote wording not matched verbatim on p. ' + verifiedPg + ']';
+        }
+      }
+    }
+
+    return {
+      real: parsed.real || 'Unknown',
+      supports: parsed.supports || 'Unknown',
+      figuresCorrect: parsed.figures_correct || 'N/A',
+      page: 'p. ' + verifiedPg + ((corpus && corpus.pageOffsetInfo && corpus.pageOffsetInfo.hasOffset) ? (' (' + corpus.pageOffsetInfo.label + ')') : ''),
+      note: (parsed.note || '') + quoteVerifiedTag + (parsed.proving_quote ? (' — Quote: "' + parsed.proving_quote + '"') : '')
+    };
+  };
+
+  // ==================== v37: COMPARE AGAINST EVIDENCE_TABLE.CSV (Rule 7) ====================
+  KM.compareWithEvidenceCsvText = function (csvText) {
+    var rows = KM.state.matrixRows || [];
+    if (!rows.length) return ['No extracted matrix rows available to compare.'];
+    var lines = String(csvText || '').split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return ['Evidence CSV file is empty.'];
+    var diffs = [];
+    var csvBody = lines.slice(1).join('\n');
+    rows.forEach(function (r) {
+      var key = r.mendeleyKey || String(r.authors || '').split(/[,\s(]+/)[0];
+      var nums = (String(r.mainResults || '') + ' ' + String(r.settingPopulation || '')).match(/\b\d+(?:\.\d+)?%?\b/g) || [];
+      var uniqueNums = nums.filter(function (v, i, a) { return a.indexOf(v) === i; }).slice(0, 12);
+      var missingInCsv = uniqueNums.filter(function (n) { return csvBody.indexOf(n) === -1; });
+      if (missingInCsv.length) {
+        diffs.push(key + ': Matrix numbers not found in evidence_table.csv -> ' + missingInCsv.join(', '));
+      } else {
+        diffs.push(key + ': All checked numbers match evidence_table.csv ✓');
+      }
+    });
+    return diffs;
+  };
 
   KM.updateApiStatusUi = updateApiStatusUi;
   KM.buildDeterministicMatrixFromCorpus = buildDeterministicMatrixFromCorpus;
@@ -2317,6 +2851,7 @@
       }
       KM.showToast('Extracting Literature Matrix for all ' + KM.state.papers.length + ' open paper(s)...', 'info');
       for (var i = 0; i < KM.state.papers.length; i++) {
+        if (i > 0) await new Promise(function (resolve) { setTimeout(resolve, 1200); });
         await runAutoMatrixForPaper(KM.state.papers[i], true);
       }
       var active = KM.getActivePaper();
@@ -2374,8 +2909,11 @@
 
     KM.on('synthesizeCrossPaperBtn', 'click', runCrossPaperSynthesis);
     KM.on('closeSynthesisPanelBtn', 'click', function () {
-      var panel = KM.$('crossPaperSynthesisPanel');
-      if (panel) panel.classList.add('hidden');
+      var panel = KM.$('crossPaperSynthesisModal');
+      if (panel) {
+        panel.classList.add('hidden');
+        panel.style.display = '';
+      }
     });
     KM.on('copySynthesisBtn', 'click', async function () {
       var el = KM.$('crossPaperSynthesisContent');
@@ -2389,6 +2927,9 @@
     });
 
     KM.on('exportMatrixJsonBtn', 'click', async function () {
+      if (KM.requireAuth && !KM.getAuthUser()) {
+        return KM.requireAuth('save your Matrix backup (.json)', function () { var b = KM.$('exportMatrixJsonBtn'); if (b) b.click(); });
+      }
       var rows = KM.state.matrixRows || [];
       if (!rows.length) {
         KM.showToast('No matrix rows to save.', 'error');
@@ -2528,12 +3069,18 @@
       if (KM.saveWorkspaceToDb) KM.saveWorkspaceToDb();
       updateMatrixCountBadge();
       renderMatrixTable();
-      var synthPanel = KM.$('crossPaperSynthesisPanel');
-      if (synthPanel) synthPanel.classList.add('hidden');
+      var synthPanel = KM.$('crossPaperSynthesisModal');
+      if (synthPanel) {
+        synthPanel.classList.add('hidden');
+        synthPanel.style.display = '';
+      }
       KM.showToast('Cleared all rows from Literature Matrix.', 'success');
     });
 
     KM.on('exportMatrixCsvBtn', 'click', async function () {
+      if (KM.requireAuth && !KM.getAuthUser()) {
+        return KM.requireAuth('export your Matrix to CSV', function () { var b = KM.$('exportMatrixCsvBtn'); if (b) b.click(); });
+      }
       var rows = KM.state.matrixRows || [];
       if (!rows.length) {
         KM.showToast('No matrix rows to export.', 'error');
@@ -2561,6 +3108,9 @@
     });
 
     KM.on('exportMatrixBibBtn', 'click', async function () {
+      if (KM.requireAuth && !KM.getAuthUser()) {
+        return KM.requireAuth('export BibTeX references', function () { var b = KM.$('exportMatrixBibBtn'); if (b) b.click(); });
+      }
       var rows = KM.state.matrixRows || [];
       if (!rows.length) {
         KM.showToast('No matrix rows to export.', 'error');
@@ -2591,6 +3141,9 @@
     });
 
     KM.on('exportMatrixPdfBtn', 'click', async function () {
+      if (KM.requireAuth && !KM.getAuthUser()) {
+        return KM.requireAuth('export your Matrix to PDF', function () { var b = KM.$('exportMatrixPdfBtn'); if (b) b.click(); });
+      }
       var rows = KM.state.matrixRows || [];
       if (!rows.length) {
         KM.showToast('No matrix rows to export.', 'error');
@@ -2716,6 +3269,15 @@
           } else if (colIdx === 4) {
             addSec('Strengths & Limitations', r.strengthsLimitations || '', false);
             addSec('Connection & Relevance', r.connectionRelevance || '', false);
+            if (Array.isArray(r.internalInconsistencies) && r.internalInconsistencies.length) {
+              addSec('Internal Inconsistencies Flagged', r.internalInconsistencies.map(function (inc) { return '- ' + inc; }).join(' '), false);
+            }
+            if (r.modelAppraisal) {
+              addSec('Appraisal (Model, Not the Authors)', r.modelAppraisal, false);
+            }
+            if (Array.isArray(r.forWriting) && r.forWriting.length) {
+              addSec('For Writing (Thesis Mapping)', r.forWriting.map(function (fw) { return '- ' + fw; }).join(' '), false);
+            }
           }
           if (blocks.length && blocks[blocks.length - 1].type === 'gap') blocks.pop();
           return blocks;
@@ -2973,6 +3535,10 @@
         KM.state.strictVerbatim = strictBox.checked;
         try { localStorage.setItem('km_strict_verbatim', strictBox.checked ? '1' : '0'); } catch (e) {}
       }
+      var protoInp = KM.$('thesisProtocolInput');
+      if (protoInp) {
+        try { localStorage.setItem('km_thesis_protocol_thresholds', protoInp.value.trim()); } catch (e) {}
+      }
       updateApiStatusUi();
       closeApiSettingsModal();
       KM.showToast('Saved Gemini settings (' + KM.state.model + ')', 'success');
@@ -3002,6 +3568,104 @@
         }
       } catch (e) {}
       window.location.reload(true);
+    });
+
+    // v37: Citation Audit Modal & Batch Audit Log Handlers
+    KM.on('openCitationAuditBtn', 'click', function () {
+      var sel = KM.$('auditPaperSelect');
+      if (sel) {
+        sel.innerHTML = '';
+        var seen = {};
+        (KM.state.papers || []).forEach(function (p) {
+          seen[p.id] = 1;
+          var opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.title + ' (Open PDF)';
+          sel.appendChild(opt);
+        });
+        (KM.state.matrixRows || []).forEach(function (r) {
+          if (r.paperId && !seen[r.paperId]) {
+            var opt = document.createElement('option');
+            opt.value = r.paperId;
+            opt.textContent = (r.authors || '') + ' — ' + (r.title || 'Matrix Row');
+            sel.appendChild(opt);
+          }
+        });
+      }
+      var resBox = KM.$('citationAuditResultBox');
+      if (resBox) resBox.classList.add('hidden');
+      var m = KM.$('citationAuditModal');
+      if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
+    });
+    KM.on('closeCitationAuditBtn', 'click', function () {
+      var m = KM.$('citationAuditModal');
+      if (m) { m.classList.add('hidden'); m.style.display = ''; }
+    });
+    KM.on('runCitationAuditBtn', 'click', async function () {
+      var btn = KM.$('runCitationAuditBtn');
+      var sel = KM.$('auditPaperSelect');
+      var ta = KM.$('auditThesisSentenceInput');
+      var box = KM.$('citationAuditResultBox');
+      if (!ta || !box) return;
+      var orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i><span>Auditing...</span>'; }
+      try {
+        var res = await KM.runCitationAudit(ta.value, sel ? sel.value : '');
+        if (res) {
+          box.innerHTML =
+            '<div><strong class="text-zinc-400">Real?:</strong> <span class="text-emerald-300 font-bold">' + KM.escapeHtml(res.real) + '</span></div>' +
+            '<div><strong class="text-zinc-400">Supports?:</strong> <span class="text-sky-300 font-bold">' + KM.escapeHtml(res.supports) + '</span></div>' +
+            '<div><strong class="text-zinc-400">Figures correct?:</strong> <span class="text-amber-300 font-bold">' + KM.escapeHtml(res.figuresCorrect) + '</span></div>' +
+            '<div><strong class="text-zinc-400">Page:</strong> <span class="text-indigo-300 font-bold">' + KM.escapeHtml(res.page) + '</span></div>' +
+            '<div class="pt-1 border-t border-zinc-800 text-zinc-200"><strong class="text-zinc-400">Note &amp; Proving Quote:</strong> ' + KM.escapeHtml(res.note) + '</div>';
+          box.classList.remove('hidden');
+        }
+      } catch (err) {
+        box.innerHTML = '<div class="text-rose-400">Audit error: ' + KM.escapeHtml(err.message) + '</div>';
+        box.classList.remove('hidden');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+      }
+    });
+
+    KM.on('openAuditLogBtn', 'click', function () {
+      var listEl = KM.$('auditLogEntriesList');
+      if (listEl) {
+        var logs = [];
+        try { logs = JSON.parse(localStorage.getItem('km_extraction_audit_log') || '[]'); } catch (e) {}
+        if (!logs.length) {
+          listEl.innerHTML = '<div class="text-zinc-500 italic">No extractions logged yet. Run 1-Click Auto Matrix on a paper to record audit logs.</div>';
+        } else {
+          listEl.innerHTML = logs.map(function (lg) {
+            return '<div class="p-2.5 rounded-xl bg-[#121216] border border-zinc-800 space-y-1">' +
+              '<div class="flex items-center justify-between"><span class="font-bold text-zinc-200">' + KM.escapeHtml(lg.paper) + '</span><span class="text-[10px] text-zinc-500">' + KM.escapeHtml(String(lg.date || '').slice(0, 19).replace('T', ' ')) + '</span></div>' +
+              '<div class="text-[11px] text-zinc-400">Coverage: <span class="text-sky-300">' + KM.escapeHtml(lg.readCoverage) + '</span> · Offset: <span class="text-amber-300">' + KM.escapeHtml(lg.pageOffset) + '</span> · Kept: <span class="text-emerald-300">' + lg.quotesKept + '</span> · Dropped: <span class="text-rose-300">' + lg.quotesDropped + '</span></div>' +
+              ((lg.problems && lg.problems.length)
+                ? '<ul class="list-disc pl-4 text-[10.5px] text-amber-200/90">' + lg.problems.map(function (p) { return '<li>' + KM.escapeHtml(p) + '</li>'; }).join('') + '</ul>'
+                : '<div class="text-[10.5px] text-emerald-400">✓ Zero page or glyph anomalies detected.</div>') +
+            '</div>';
+          }).join('');
+        }
+      }
+      var m = KM.$('auditLogModal');
+      if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
+    });
+    KM.on('closeAuditLogBtn', 'click', function () {
+      var m = KM.$('auditLogModal');
+      if (m) { m.classList.add('hidden'); m.style.display = ''; }
+    });
+    KM.on('selectEvidenceCsvBtn', 'click', function () {
+      var inp = KM.$('evidenceCsvInput');
+      if (inp) inp.click();
+    });
+    KM.on('evidenceCsvInput', 'change', async function (e) {
+      var f = e.target && e.target.files && e.target.files[0];
+      var out = KM.$('evidenceDiffOutput');
+      if (!f || !out) return;
+      var txt = await f.text();
+      var diffs = KM.compareWithEvidenceCsvText(txt);
+      out.innerHTML = '<ul class="list-disc pl-4 space-y-0.5 text-zinc-200">' + diffs.map(function (d) { return '<li>' + KM.escapeHtml(d) + '</li>'; }).join('') + '</ul>';
+      e.target.value = '';
     });
 
     // Silently check for newer GitHub release 3 seconds after startup

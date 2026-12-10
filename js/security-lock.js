@@ -1,1 +1,1 @@
-(function () { 'use strict'; window.KM_APP_VERSION = '36.0'; })();
+(function () { 'use strict'; window.KM_APP_VERSION = '37.20'; })();

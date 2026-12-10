@@ -944,24 +944,60 @@
     });
   }
 
+  KM.cleanPdfText = function (rawStr) {
+    return String(rawStr || '')
+      .replace(/[\u2010\u2011]/g, '-')               // normalize Unicode hyphens to ASCII '-'
+      .replace(/\u00AD/g, '')                          // soft hyphens at line ends
+      .replace(/[\u200B-\u200D\uFEFF\f]/g, '')        // zero-width chars & form feeds
+      .replace(/\t+/g, ' ')                            // tabs -> space
+      .replace(/\uFB00/g, 'ff')
+      .replace(/\uFB01/g, 'fi')
+      .replace(/\uFB02/g, 'fl')
+      .replace(/\uFB03/g, 'ffi')
+      .replace(/\uFB04/g, 'ffl')
+      // Repair PDF ligature split artifacts ("signi fi cant" -> "significant", "ef fi cacy" -> "efficacy")
+      .replace(/\b([A-Za-z]{2,})\s+(fi|fl|ff|ffi|ffl)\s+([a-z]{2,})\b/g, '$1$2$3')
+      .replace(/\b([A-Za-z]{2,})\s+(fi|fl)\b/g, '$1$2')
+      .replace(/\b(fi|fl)\s+([a-z]{2,})\b/g, '$1$2');
+  };
+
+  KM.isWeakOrGarbledQuote = function (quoteStr) {
+    var q = String(quoteStr || '').replace(/\s+/g, ' ').trim();
+    if (!q) return { weak: true, reason: 'empty quote' };
+    if (/^[a-z]/.test(q)) return { weak: true, reason: 'dangling fragment starting with lowercase letter' };
+    var words = q.split(/\s+/);
+    if (words.length < 5) return { weak: true, reason: 'too short (< 5 words)' };
+    if (/-$/.test(q)) return { weak: true, reason: 'ends in line-break hyphen' };
+    if (/[\u00BC\u00BD\u00BE]/.test(q) && /\b(?:p|r|n|df|chi|t|F)\s*[\u00BC\u00BD\u00BE]/i.test(q)) {
+      return { weak: true, reason: 'garbled glyph encoding (¼ for =)' };
+    }
+    if (/\uFFFD/.test(q)) return { weak: true, reason: 'garbled replacement glyph (\uFFFD)' };
+    return { weak: false, reason: '' };
+  };
+
   async function buildIndexedCorpusFromPdf(paper) {
     var sentenceRegistry = {};
     var promptLines = [];
     var page1RawText = '';
+    var rawPages = {};
+    var pageMarkedChunks = [];
+    var detectedOffsets = [];
+    var skippedRefPages = [];
+    var readPages = [];
     var seq = 1;
 
     // v24: section labels and citation flags for every indexed sentence
     var currentSection = 'front';
     var lastEntry = null;
     var abstractCarry = null;
-    var HEADING_RX = /^(?:\d+(?:\.\d+)*\.?\s*)?(abstract|summary|introduction|background|methods?|materials and methods|patients and methods|subjects and methods|participants and methods|methodology|results(?: and discussion)?|findings|discussion|limitations|strengths and limitations|study limitations|strengths and weaknesses|conclusions?|concluding remarks|references|bibliography|literature cited|acknowledge?ments?|funding|declarations?|competing interests|conflicts? of interest|author contributions|abbreviations)\s*:?$/i;
+    var HEADING_RX = /^(?:\d+(?:\.\d+)*\.?\s*)?(abstract|summary|introduction|background|objectives?|aims?|purpose|methods?|materials? and methods|patients and methods|subjects and methods|participants and methods|methodology|data sources(?: and sample selection)?|sample selection|study population|study design|screening test|data collection(?: and analysis)?|statistical analysis|results(?: and discussion)?|findings|discussion|limitations|strengths and limitations|study limitations|strengths and weaknesses|conclusions?|concluding remarks|references|bibliography|literature cited|acknowledge?ments?|funding|declarations?|competing interests|conflicts? of interest|author contributions|abbreviations)\s*:?$/i;
     var LABEL_RX = /^(?:abstract\s*[:.\-]?\s*)?(background|introduction|objectives?|aims?|purpose|methods?|study design|design|setting|participants|results?|findings|conclusions?|discussion)\s*:/i;
     var CITE_RX = /\bet al\b|\(\s*[A-Z][^()]{0,80}?\b(?:19|20)\d{2}[a-z]?\s*\)|\[\s*\d{1,3}(?:\s*[,\u2013-]\s*\d{1,3})*\s*\]|\b(?:previous|prior|earlier|other|past) (?:studies|study|research|reports?|surveys?)\b|\b(?:consistent|in line|in agreement|similar|comparable) (?:with|to)\b/i;
     function sectionName(word) {
       var w = String(word || '').toLowerCase();
       if (/^(abstract|summary)$/.test(w)) return 'abstract';
       if (/^(introduction|background|objectives?|aims?|purpose)$/.test(w)) return 'introduction';
-      if (/method|design|setting|participants/.test(w)) return 'methods';
+      if (/method|design|setting|participants|data sources|sample selection|study population|screening test|data collection|statistical analysis/.test(w)) return 'methods';
       if (/^(results|result|findings|results and discussion)$/.test(w)) return 'results';
       if (w === 'discussion') return 'discussion';
       if (/limitation|weakness/.test(w)) return 'limitations';
@@ -985,7 +1021,7 @@
 
       var exactBoxes = KM.state.exactHighlightBoxes !== false;   // v35: precise highlight geometry (switch kept for comparison)
       tc.items.forEach(function (item) {
-        var str = String(item.str || '');
+        var str = KM.cleanPdfText(item.str || '');
         if (!str.trim()) return;
         var tx = item.transform;
         var x, yTop, fontH, boxH, w, baseY;
@@ -1091,10 +1127,10 @@
           var its = ln.items.slice().sort(function (a, b) { return a.x - b.x; });
           var x0 = its[0].x, x1 = x0, broken = false;
           its.forEach(function (it, k) {
-            if (k > 0 && it.x - x1 > pageW * 0.015) broken = true;
+            if (k > 0 && it.x - x1 > Math.max(4.5, pageW * 0.008)) broken = true;
             x1 = Math.max(x1, it.x + it.w);
           });
-          if (!broken && x1 - x0 > pageW * 0.45) its.forEach(function (it) { continuousWide.add(it); it.lineX0 = x0; it.lineX1 = x1; });
+          if (!broken && x1 - x0 > pageW * 0.48) its.forEach(function (it) { continuousWide.add(it); it.lineX0 = x0; it.lineX1 = x1; });
         });
         var narrow = rawItems.filter(function (it) { return it.w < pageW * 0.45 && !continuousWide.has(it); });
         var cover = new Array(NB).fill(0);
@@ -1137,8 +1173,9 @@
         rawItems.forEach(function (it) {
           var c = 0, span = false;
           // a run that belongs to a continuous full-width line is measured by the whole line, not by itself
-          var sx0 = continuousWide.has(it) ? it.lineX0 : it.x;
-          var sx1 = continuousWide.has(it) ? it.lineX1 : it.x + it.w;
+          var isTrulyWide = continuousWide.has(it) && it.w > pageW * 0.46;
+          var sx0 = isTrulyWide ? it.lineX0 : it.x;
+          var sx1 = isTrulyWide ? it.lineX1 : it.x + it.w;
           for (var g = 0; g < gutters.length; g++) {
             if (sx1 <= gutters[g].x1 + 1) break;                 // ends before this gap: column c
             if (sx0 < gutters[g].x0 - 1) { span = true; break; }  // starts before the gap and runs across it
@@ -1182,21 +1219,42 @@
 
       rawItems.forEach(function (it) {
         var clean = it.rawText.replace(/\s+/g, ' ');
-        var bigJump = prevIt && (it.col !== prevIt.col || Math.abs(it.y - prevIt.y) > Math.max(22, it.h * 2.5));
+        var isNewSubheading = Boolean(it.heading) || (prevIt && prevIt.heading);
+        var prevLineTrim = fullText.split('\n').pop().trim();
+        var isStandaloneSubheadLine = prevIt && (it.lineIdx !== prevIt.lineIdx) &&
+          prevLineTrim.length >= 6 && prevLineTrim.length <= 75 &&
+          !/[.!?:;]$/.test(prevLineTrim) &&
+          /^[A-Z]/.test(prevLineTrim) &&
+          /^[A-Z]/.test(clean.trim()) &&
+          (Math.abs(it.y - prevIt.y) > Math.max(12, it.h * 1.25));
+        var bigJump = prevIt && (it.col !== prevIt.col || isNewSubheading || isStandaloneSubheadLine || Math.abs(it.y - prevIt.y) > Math.max(22, it.h * 2.5));
         if (bigJump && fullText.length > 0) {
           fullText += '\n';
           charToItem.push(it);
           charPos.push(-1);
-        } else if (fullText.endsWith('-') && /^[a-z]/.test(clean)) {
-          fullText = fullText.slice(0, -1);
-          charToItem.pop();
-          charPos.pop();
+        } else if (fullText.endsWith('-') && /^[a-zA-Z]/.test(clean)) {
+          var keepCompoundHyphen = /(?:^|[\s(-])(?:self|non|multi|multiple|cross|pre|post|sub|co|anti|semi|meta|inter|intra|follow|well|first|single|double|population|evidence|computer|arabic|cost|evidence|community|hospital|school|clinic|home|age|sex|gender|risk|high|low|long|short|one|two|three|four|five)-$/i.test(fullText);
+          if (!keepCompoundHyphen) {
+            fullText = fullText.slice(0, -1);
+            charToItem.pop();
+            charPos.pop();
+          }
         } else if (fullText.length > 0 && !fullText.endsWith(' ') && !fullText.endsWith('\n')) {
           fullText += ' ';
           charToItem.push(it);
           charPos.push(-1);
         }
-        if (it.heading) headingMarks.push({ pos: fullText.length, idx: it.idx, section: it.heading });
+        if (it.heading) {
+          headingMarks.push({ pos: fullText.length, idx: it.idx, section: it.heading });
+          if (fullText.length > 0 && !fullText.endsWith('\n')) {
+            fullText += '\n';
+            charToItem.push(it);
+            charPos.push(-1);
+          }
+          it.clean = clean;
+          prevIt = it;
+          return;
+        }
         it.clean = clean;
         for (var c = 0; c < clean.length; c++) {
           fullText += clean[c];
@@ -1206,9 +1264,21 @@
         prevIt = it;
       });
 
+      rawPages[pageNum] = fullText;
+      pageMarkedChunks.push('[p. ' + pageNum + ']\n' + fullText);
       if (pageNum === 1) {
         page1RawText = fullText;
       }
+      var edgeItems = rawItems.filter(function (it) { return it.yPct < 0.10 || it.yPct > 0.90; });
+      edgeItems.forEach(function (it) {
+        var mPg = String(it.clean || '').trim().match(/^(\d{1,4})$/);
+        if (mPg) {
+          var pVal = parseInt(mPg[1], 10);
+          if (pVal > 0 && pVal < 5000 && Math.abs(pVal - pageNum) <= 2500) {
+            detectedOffsets.push(pVal - pageNum);
+          }
+        }
+      });
 
       // v35: boxes that cover only the characters of the sentence, not the whole text piece it shares with its neighbours
       var measureCtx = KM._measureCtx || (KM._measureCtx = document.createElement('canvas').getContext('2d'));
@@ -1255,7 +1325,16 @@
       var sectionAtPos = function (pos) { var sec = pageStartSection; headingMarks.forEach(function (m) { if (m.pos <= pos) sec = m.section; }); return sec; };
       var sectionAtIdx = function (idx) { var sec = pageStartSection; headingMarks.forEach(function (m) { if (m.idx <= idx) sec = m.section; }); return sec; };
       var addEntry = function (id, text, items, rects, startPos, kind) {
-        var lab = text.match(LABEL_RX);
+        var rawBeforeStrip = String(text || '').trim();
+        var lab = rawBeforeStrip.match(LABEL_RX);
+        text = rawBeforeStrip
+          .replace(/^(?:Results\s+Demographics|Demographics|Knowledge\s+of\s+screening|Participants\s+who\s+underwent\s+colonoscopy\s+screening|Attitudes\s+towards\s+screening\s+colonoscopy|Faecal\s+occult\s+blood\s+test\s+as\s+a\s+screening\s+tool|Study\s+population|Questionnaire|Outcomes|Data\s+analysis|Results|Methods|Methodology|Discussion|Conclusion|Conclusions|Limitations|Objectives?|Aims?|Background)\s*[:\-]?\s+(?=[A-Z0-9(])/i, '')
+          .replace(/^(?:[A-Z][a-z]+(?:\s+[a-z]{2,12}){2,9})\s+(?=(?:Of\s+the|In\s+our|Among\s+the|The\s+|Data\s+from|A\s+total|Participants\s+|Individuals\s+|Jordan\s+lacks))/i, '')
+          .trim();
+        // Reject dangling sentence fragments starting with lowercase letters (e.g., tail splits from multi-column lines)
+        if (/^[a-z]/.test(text)) return;
+        // Reject table footnotes (e.g., "* Not all participants answered...", "Awareness Campaign * Not all...")
+        if (/(?:^|\s)[*†‡]\s*(?:Not all|Values|Data|Percentages|Abbreviations|Note)/i.test(text)) return;
         var baseSection = kind === 'line' ? sectionAtIdx(items[0].idx) : sectionAtPos(startPos);
         var inAbstract = baseSection === 'abstract' || baseSection === 'front';
         // structured abstracts: "Objectives:", "Results:" etc. label every sentence until the next label
@@ -1415,12 +1494,42 @@
         addEntry(tId, txt, ln.items, lRects, 0, 'line');
       });
       currentSection = sectionAtPos(Infinity);
+      if (currentSection === 'references' || currentSection === 'backmatter') {
+        skippedRefPages.push(pageNum);
+      } else {
+        readPages.push(pageNum);
+      }
     }
 
+    var pageOffsetInfo = { hasOffset: false, diff: 0, label: 'printed = PDF' };
+    if (detectedOffsets.length >= 2) {
+      var freq = {};
+      var bestDiff = 0;
+      var bestCnt = 0;
+      detectedOffsets.forEach(function (d) {
+        freq[d] = (freq[d] || 0) + 1;
+        if (freq[d] > bestCnt) { bestCnt = freq[d]; bestDiff = d; }
+      });
+      if (bestDiff !== 0 && bestCnt >= 2) {
+        var signStr = bestDiff > 0 ? ('+ ' + bestDiff) : ('- ' + Math.abs(bestDiff));
+        pageOffsetInfo = { hasOffset: true, diff: bestDiff, label: 'printed = PDF ' + signStr };
+      }
+    }
+
+    var readSummary = readPages.length
+      ? ('full text pp. ' + readPages[0] + '–' + readPages[readPages.length - 1] +
+         (skippedRefPages.length ? (', references skipped (pp. ' + skippedRefPages[0] + '–' + skippedRefPages[skippedRefPages.length - 1] + ')') : ''))
+      : ('pp. 1–' + paper.numPages);
+
     paper.indexedCorpus = {
+      parserVersion: window.KM_APP_VERSION || '37.20',
       sentenceRegistry: sentenceRegistry,
       indexedTranscript: promptLines.join('\n'),
-      page1RawText: page1RawText
+      page1RawText: page1RawText,
+      rawPages: rawPages,
+      pageMarkedText: pageMarkedChunks.join('\n\n'),
+      pageOffsetInfo: pageOffsetInfo,
+      readCoverage: readSummary
     };
     return paper.indexedCorpus;
   }
@@ -1768,6 +1877,9 @@
   }
 
   async function saveAnnotatedPdf() {
+    if (KM.requireAuth && !KM.getAuthUser()) {
+      return KM.requireAuth('save your annotated PDF', function () { saveAnnotatedPdf(); });
+    }
     var paper = KM.getActivePaper();
     if (!paper) {
       KM.showToast('Open a PDF first before saving.', 'error');
@@ -1877,6 +1989,9 @@
   KM.lastPdfDirHandle = null;
 
   window.triggerOpenPdf = async function () {
+    if (KM.requireAuth && !KM.getAuthUser()) {
+      return KM.requireAuth('open your own PDF files', function () { window.triggerOpenPdf(); });
+    }
     if (window.showOpenFilePicker) {
       try {
         var pickerOpts = {

@@ -11,7 +11,7 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
   👉 **[Open KM-Reader Studio Live](https://drkangmunir.github.io/km-reader-studio/)** *(Works on Windows, macOS, tablets & phones — installable via "Add to Home Screen")*
 
 * **Download Desktop App (Windows):**  
-  👉 **[Get KM-Reader Studio Desktop (.zip)](https://tally.so/r/gbG56P)** *(Unzip and double-click `Install-KM-Reader-Studio-Windows.bat` to create a Desktop shortcut)*
+  👉 **[Get KM-Reader Studio Desktop (.zip)](https://github.com/DrKangMunir/km-reader-studio/releases/latest)** *(Unzip and double-click `Install-KM-Reader-Studio-Windows.bat` to create a Desktop shortcut)*
 
 ---
 
@@ -29,7 +29,8 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
 ## Core Features
 
 * **Manual Highlight → Matrix Auto-Sync:** Highlighting any passage on the PDF using semantic labels (*Objective, Methodology, Findings, Limitations, Citation*) automatically assigns a numbered `[n]` badge on the page, appends the verbatim quote with its clickable `[n]` jump-link into the corresponding Matrix column, and marks the cell `✓ checked`.
-* **Verbatim Matrix Mode (`strictVerbatim` Default):** Displays exact sentences copied directly from your PDF while the AI selects the best matching source sentences—eliminating paraphrasing drift and fabricated statistics.
+* **Dual Extraction Modes (`Verbatim` vs. `GLLME` Toolbar Switcher):** Switch in one click between **Verbatim Mode** (100% unmodified source sentences with clean statistical typography) and **GLLME Mode** (Grounded LLM Extraction with programmatic number, negation, polarity, and causal verification).
+* **Thesis Citation Audit & Extraction Audit Log:** Audit any thesis sentence against its cited PDF (*Real? / Supports? / Figures correct? / Page / Proving Quote*), track batch extraction coverage & page offsets, and run read-only numeric diffs against `evidence_table.csv`.
 * **Section & Citation Guardrails:** Automatically classifies paper sections (*Abstract, Introduction, Methods, Results, Discussion, Limitations, Conclusion*) and flags sentences citing other studies (`cites other work`) so prior literature is never confused with the current study's own methods or findings.
 * **Human-in-the-Loop Verification (`auto` / `checked` / `edited`):** Track verification progress across all 9 matrix fields (`checked` counter), inspect `⇄ alternatives` from the PDF with page & section labels, and swap or append exact sentences in one click.
 * **Reference Manager & Office Exports:** Export directly to **BibTeX (`.bib`)** for Zotero/Mendeley/EndNote, **CSV** (with Mendeley citation keys & review status), **A4 Landscape PDF**, or portable **`.json`** archives.
@@ -40,7 +41,18 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
 
 ## Changelog
 
-* **v34.6 (Latest):**
+* **v37.20 (Latest):**
+  * **Complete Column 5 PDF Export:** Included **Internal Inconsistencies Flagged**, **Appraisal (Model, Not the Authors)**, and **For Writing (Thesis Mapping)** in Column 5 (`5. Evaluation & Relevance`) when exporting the Literature Review Matrix to Landscape PDF.
+* **v37.19:**
+  * **Multi-Paper Batch & Elsevier/ScienceDirect Fixes:** Added support for decimal-numbered headings (`2. Material and methods`, `2.1. Data sources`, `2.3. Statistical analysis`), filtered out raw table captions (`Table 1 ...`) and numeric table rows (`>42%` numeric tokens), replaced `[!] Blocked unverified AI claim` messages with graceful verbatim fallbacks, and added 1.2s pacing between papers in batch extraction to prevent free-tier rate-limit fallbacks.
+* **v37.18:**
+  * **Free Account Registration & Login (Web + Desktop):** Added a lightweight Firebase Email + Password soft-gate (`Sign In` / `Create Free Account`). Visitors can test the built-in **Sample Paper** immediately, then register once (Full Name, Email, Institution, Role) to upload their own PDFs and export matrices. The same Login ID works on both the web app and the local Windows desktop app (with offline session caching).
+* **v37.17:**
+  * **Dual Extraction Modes (`Verbatim` & `GLLME`):** Added a front-toolbar switcher between **Verbatim Mode** (pure extractive quotes with normalized typography like `(n = 133)`, `(P < 0.001)`, `(χ²)` and automatic meta-signpost filtering) and **GLLME Mode** (Grounded LLM Extraction with polarity, negation, and causal claim guards).
+  * **Full-Text Recall & Anti-Duplication:** Raised core sentence budgets (`Setting / Population`, `Research Problem & Question`, `Main Results`, `Strengths & Limitations`, `Connection & Relevance`), added explicit `Aim:` / `Objective` detection, and tightened cross-type summary-vs-verbatim deduplication.
+  * **Thesis Citation Audit & Extraction Audit Log:** Added **Citation Audit** (verify any thesis sentence against the cited PDF with page-verified proving quotes) and **Audit Log** (tracks read coverage, PDF-to-printed page offsets, quotes kept/dropped, and read-only numeric comparison against `evidence_table.csv`).
+  * **Guarded Cross-Paper Synthesis Modal:** Dedicated full-screen popup modal for 4-part cross-paper thematic synthesis with plain-text statistical formatting and an explicit AI-written disclaimer.
+* **v34.6:**
   * **Column-Aware Highlights:** Each page's real column gaps are now detected (any width or number), so a narrow sidebar beside the abstract (for example the BMJ Open "To cite" and "Prepublication history" panel) is read as its own column and no longer merges into abstract sentences or their highlights. Titles and full-width lines are read across the page, and quote marks, dashes and superscript numbers keep their printed place. Pages with no clear gap (wide tables) keep the earlier half-page reading. Re-run 1-Click Auto Matrix on papers extracted before v34.6.
 * **v34.5:**
   * **Exact Highlight Boxes:** Auto Matrix highlights now start and end on the sentence's own characters instead of covering whole PDF text runs, so words from the previous or next sentence on the same line are no longer highlighted. Box height comes from the font's ascent and descent, and positions use the PDF page's own coordinates (offset or rotated pages). Re-run 1-Click Auto Matrix on papers extracted before v34.5 to refresh their boxes.
@@ -67,7 +79,16 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
   * **Auto-Resequencing `[1]–[N]` Badges:** Editing, swapping (`⇄ alternatives`), manually highlighting, or deleting highlights automatically renumbers all `[1]–[N]` jump-links sequentially with zero number gaps.
 * **v25.0:**
   * **Manual Highlight → Matrix Auto-Sync:** Semantic highlights (*Objective, Methodology, Findings, Limitations, Citation*) now automatically generate a numbered `[n]` pin on the PDF and append the verbatim quote + jump-link straight into the corresponding Literature Matrix column (marked `✓ checked`).
-
+* **v24.0:**
+  * Added **Verbatim Matrix** mode (`strictVerbatim` enabled by default) and numeric claim verification (`[!]` flag for unverified numbers).
+  * Added **Section-Aware Indexing** (`Abstract`, `Methods`, `Results`, `Limitations`, `Conclusion`) and citation-sentence filtering (`cites other work`).
+  * Added **Human-in-the-Loop Review Chips** (`auto`, `✓ checked`, `edited by hand`) and an interactive **`⇄ alternatives`** drawer to swap/add exact PDF sentences per field.
+  * Added Mendeley key & review progress columns to CSV/JSON exports and switched Service Worker (`sw.js`) to network-first updates.
+* **v22.0:** Added deterministic Page 1 DOI/journal metadata locking and dynamic landscape PDF export row heights.
+* **v20.0:** Added resizable split-pane divider (`PDF ↔ AI Assistant`) and fixed AI sidebar toggle on desktop/mobile.
+* **v18.0:** Fixed Windows Desktop `.bat` shortcut URI encoding for usernames containing spaces (`C:\Users\First Last\...`).
+* **v17.0:** Added API-first 3-step visual onboarding on the home screen and an interactive **Guide (`?`)** walkthrough modal.
+* **v15.0:** Added Progressive Web App (**PWA**) support (`manifest.json` + Service Worker) for offline mobile/desktop home-screen installation and zero-cookie visitor analytics.
 
 ---
 

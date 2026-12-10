@@ -1,7 +1,7 @@
 {
-  "version": "36.0",
-  "releaseTag": "v36.0.0",
-  "updatedAt": "2026-12-01",
+  "version": "37.20",
+  "releaseTag": "v37.20.0",
+  "updatedAt": "2026-12-10",
   "downloadUrl": "https://github.com/DrKangMunir/km-reader-studio/releases/latest",
-  "notes": "Upgraded to v36.0: added a comprehensive User Guide & Complete Feature Reference modal covering all PDF, Matrix, Verification, AI, and Export features, plus Kang Munir Studio copyright and Dr Hafizah (USM) contributor credits."
+  "notes": "Upgraded to v37.20: includes Internal Inconsistencies Flagged, Appraisal (Model, Not the Authors), and For Writing (Thesis Mapping) in Column 5 when exporting the Literature Review Matrix to Landscape PDF."
 }

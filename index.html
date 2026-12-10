@@ -25,7 +25,7 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   
   <!-- Custom Dark Slate & Optical Layer Styles -->
-  <link rel="stylesheet" href="styles.css?v=36.0" />
+  <link rel="stylesheet" href="styles.css?v=37.20" />
 </head>
 <body class="flex flex-col h-[100dvh] w-screen bg-[#111114] text-zinc-100 select-none overflow-hidden">
 
@@ -62,7 +62,7 @@
 
     <!-- Right: Update Pill, Privacy/About, Gemini Status Pill & Ask AI Assistant Toggle -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v36.0)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
+      <button id="checkUpdateBtn" type="button" title="Check for App Updates (v37.20)" class="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-sky-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer relative">
         <i class="ph-bold ph-arrows-clockwise"></i>
         <span id="updateBtnLabel" class="hidden md:inline">Update</span>
         <span id="updateAvailableDot" class="hidden w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#111114] absolute -top-0.5 -right-0.5"></span>
@@ -76,6 +76,11 @@
       <button id="openPrivacyModalBtn" type="button" title="About &amp; Local Privacy Policy" class="hidden sm:inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-zinc-300 border border-zinc-700/80 text-xs font-medium transition cursor-pointer">
         <i class="ph-bold ph-shield-check text-emerald-400"></i>
         <span class="hidden md:inline">Privacy &amp; About</span>
+      </button>
+
+      <button id="openAuthModalBtn" type="button" title="Sign In / Create Free Account" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 text-xs font-medium transition cursor-pointer">
+        <span id="authStatusDot" class="w-2 h-2 rounded-full bg-indigo-400 shrink-0"></span>
+        <span id="authBtnLabel" class="max-w-[78px] truncate">Sign In</span>
       </button>
 
       <button id="openApiSettingsBtn" type="button" onclick="window.openApiSettingsModal && window.openApiSettingsModal()" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#18181d] hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 text-xs font-medium transition cursor-pointer">
@@ -381,6 +386,14 @@
             <i class="ph-fill ph-sparkle text-amber-300"></i>
             <span>Synthesize Review</span>
           </button>
+          <button id="openCitationAuditBtn" type="button" title="Audit a thesis sentence against a cited paper (Real? / Supports? / Figures correct? / Page / Note)" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+            <i class="ph-bold ph-seal-check"></i>
+            <span>Citation Audit</span>
+          </button>
+          <button id="openAuditLogBtn" type="button" title="View Batch Extraction Audit Log & Compare with evidence_table.csv" class="px-2.5 py-1.5 rounded-lg bg-[#222228] hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+            <i class="ph-bold ph-clipboard-text text-sky-400"></i>
+            <span>Audit Log</span>
+          </button>
           <button id="importMergeMatrixBtn" type="button" title="Import & merge a saved Matrix JSON or CSV file" class="px-2.5 py-1.5 rounded-lg bg-[#222228] hover:bg-sky-500/20 text-zinc-200 hover:text-sky-300 border border-zinc-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
             <i class="ph-bold ph-folder-plus text-sky-400"></i>
             <span>Merge File</span>
@@ -411,20 +424,7 @@
         </div>
       </div>
 
-      <!-- Cross-Paper Synthesis Panel (Hidden until triggered) -->
-      <div id="crossPaperSynthesisPanel" class="hidden border-b border-zinc-800 bg-[#141419] px-5 py-4 max-h-[38vh] overflow-y-auto select-text">
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-2 text-xs font-bold text-fuchsia-300">
-            <i class="ph-fill ph-sparkle"></i>
-            <span>Cross-Paper Thematic &amp; Gap Synthesis</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="copySynthesisBtn" type="button" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-semibold cursor-pointer">Copy Draft</button>
-            <button id="closeSynthesisPanelBtn" type="button" class="text-zinc-400 hover:text-white text-xs cursor-pointer"><i class="ph-bold ph-x"></i></button>
-          </div>
-        </div>
-        <div id="crossPaperSynthesisContent" class="text-xs text-zinc-200 leading-relaxed space-y-2 ai-prose"></div>
-      </div>
+
 
       <!-- Matrix Search & Study Navigation Bar -->
       <div class="px-5 py-2.5 border-b border-zinc-800/90 bg-[#15151a] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
@@ -459,6 +459,37 @@
       </div>
 
       <div id="matrixTableContainer" class="flex-1 overflow-auto p-5 bg-[#18181d] select-text"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CROSS-PAPER SYNTHESIS REVIEW POPUP MODAL (#crossPaperSynthesisModal) ==================== -->
+  <div id="crossPaperSynthesisModal" class="fixed inset-0 z-[99] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[88vh] rounded-2xl bg-[#18181d] border border-fuchsia-500/40 shadow-2xl flex flex-col overflow-hidden text-zinc-100">
+      <div class="px-5 py-4 border-b border-zinc-800 bg-[#121216] flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i class="ph-fill ph-sparkle text-amber-300 text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">Cross-Paper Thematic &amp; Gap Synthesis</h3>
+            <p class="text-[11px] text-zinc-400">Consensus findings, methodological differences, recurring research gaps &amp; narrative draft</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="copySynthesisBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+            <i class="ph-bold ph-copy"></i>
+            <span>Copy Draft</span>
+          </button>
+          <button id="closeSynthesisPanelBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+            <i class="ph-bold ph-x text-base"></i>
+          </button>
+        </div>
+      </div>
+      <div class="px-5 py-2.5 bg-amber-950/40 border-b border-amber-500/35 text-xs text-amber-200 flex items-center gap-2 shrink-0">
+        <i class="ph-bold ph-warning text-amber-400 shrink-0"></i>
+        <span><strong>AI-written text:</strong> not anchored to the PDFs. Check every statement against the matrix highlights before use.</span>
+      </div>
+      <div id="crossPaperSynthesisContent" class="flex-1 overflow-y-auto p-6 text-sm text-zinc-200 leading-relaxed space-y-3 ai-prose select-text"></div>
     </div>
   </div>
 
@@ -509,6 +540,12 @@
           <input id="strictVerbatimToggle" type="checkbox" checked class="mt-0.5 accent-indigo-500" />
           <span><strong class="text-zinc-100">Verbatim matrix (recommended)</strong><br>Matrix cells show only exact sentences copied from the PDF; the AI only chooses which sentences. Turn off for Grounded Synthesis: every number, negation (not/no), and statistical/causal claim (significant/caused/reduced) is checked against the cited PDF sentence—unverified AI text is automatically blocked and replaced with the exact PDF quote.</span>
         </label>
+
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">My Thesis Protocol / Design Thresholds (Optional)</label>
+          <input id="thesisProtocolInput" type="text" placeholder="e.g., Reliability cut-off >= 0.70; 6:1 sample-to-item ratio; 5-category rating scale" class="w-full px-3 py-2 rounded-xl bg-[#121216] border border-zinc-700 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+          <p class="text-[10.5px] text-zinc-400 mt-1">AI will compare each paper's thresholds against your protocol and flag mismatches in Appraisal.</p>
+        </div>
 
         <div id="apiTestStatusBox" class="hidden p-2.5 rounded-xl text-xs border"></div>
 
@@ -563,7 +600,7 @@
           </div>
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">User Guide &amp; Complete Feature Reference</h3>
-            <p class="text-[11px] text-zinc-400">Everything KM-Reader Studio v36.0 can do for your literature review workflow</p>
+            <p class="text-[11px] text-zinc-400">Everything KM-Reader Studio v37.20 can do for your literature review workflow</p>
           </div>
         </div>
         <button id="closeGuideModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -610,7 +647,8 @@
               <p class="text-zinc-400">Synthesizes concise claims while programmatically verifying every number, negation (<em>not/no</em>), and causal/statistical term against the PDF—blocking unverified claims.</p>
             </div>
           </div>
-          <p class="text-[11px] text-zinc-400"><strong class="text-zinc-200">Section &amp; Citation Guardrails:</strong> Automatically classifies sections (<em>Abstract, Introduction, Methods, Results, Discussion, Limitations, Conclusion</em>) and flags sentences citing prior studies (<code class="text-sky-300">cites other work</code>) so other authors' findings are never mixed up with the current paper's own results.</p>
+          <p class="text-[11px] text-zinc-400"><strong class="text-zinc-200">Toolbar Mode Switcher:</strong> Toggle between <span class="text-emerald-300 font-semibold">Verbatim</span> and <span class="text-indigo-300 font-semibold">GLLME</span> directly on the main toolbar before clicking <strong>1-Click Auto Matrix</strong>.</p>
+          <p class="text-[11px] text-zinc-400"><strong class="text-zinc-200">Section &amp; Citation Guardrails:</strong> Automatically classifies sections (<em>Abstract, Introduction, Methods, Results, Discussion, Limitations, Conclusion</em>), displays read coverage &amp; PDF-to-printed page offsets, and flags sentences citing prior studies (<code class="text-sky-300">cites other work</code>) so other authors' findings are never mixed up with the current paper's own results.</p>
         </div>
 
         <!-- Section 3: PDF Reader, Manual Highlights & Pin Reordering -->
@@ -646,7 +684,8 @@
           <div class="font-bold text-purple-300 text-xs flex items-center gap-1.5"><i class="ph-bold ph-sparkle"></i> 5. AI Literature Assistant, Cross-Paper Synthesis &amp; Exports</div>
           <ul class="list-disc pl-4 space-y-1 text-[11px] text-zinc-300">
             <li><strong class="text-white">Quote-Anchored AI Chat:</strong> Highlight any passage in the PDF to attach it to the right-hand <strong>AI Literature Assistant</strong>, or use 1-click chips (<strong>IMRaD Summary</strong>, <strong>APA &amp; BibTeX</strong>, <strong>Critique Limitations</strong>). Answers include clickable <code class="text-indigo-300">[Sxxx]</code> links back to the PDF.</li>
-            <li><strong class="text-white">Synthesize Review (Cross-Paper):</strong> Inside <strong>Lit Matrix</strong>, click <strong>Synthesize Review</strong> to generate a 4-part thematic synthesis covering <em>Consensus Findings, Contradictions, Research Gaps,</em> and a <em>Draft Literature Review Narrative</em>.</li>
+            <li><strong class="text-white">Synthesize Review (Cross-Paper):</strong> Inside <strong>Lit Matrix</strong>, click <strong>Synthesize Review</strong> to open a dedicated popup with a 4-part thematic synthesis covering <em>Consensus Findings, Contradictions, Research Gaps,</em> and a <em>Draft Literature Review Narrative</em>.</li>
+            <li><strong class="text-white">Thesis Citation Audit &amp; Audit Log:</strong> Click <strong>Citation Audit</strong> inside <strong>Lit Matrix</strong> to verify any thesis sentence against its cited PDF (<em>Real? / Supports? / Figures correct? / Page / Proving Quote</em>), or open <strong>Audit Log</strong> to inspect extraction coverage and compare numbers against <code>evidence_table.csv</code>.</li>
             <li><strong class="text-white">Multi-Format Exports &amp; Merging:</strong> Export to <strong>BibTeX (`.bib`)</strong> for Zotero/Mendeley/EndNote, <strong>CSV</strong> (UTF-8 for Excel), <strong>A4 Landscape PDF</strong>, or <strong>Save Matrix (`.json`)</strong>—and use <strong>Merge File</strong> to combine matrix archives across sessions or devices.</li>
           </ul>
         </div>
@@ -671,7 +710,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">About &amp; Data Privacy</h3>
-            <p class="text-[11px] text-zinc-400">KM-Reader Studio v36.0 — Local-First Research Workspace</p>
+            <p class="text-[11px] text-zinc-400">KM-Reader Studio v37.20 — Local-First Research Workspace</p>
           </div>
         </div>
         <button id="closePrivacyModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -695,7 +734,7 @@
             <i class="ph-fill ph-lock-key"></i> Local File Storage
           </div>
           <p class="text-[11px] text-zinc-400">
-            All PDFs, highlights, sticky notes, and Literature Matrix tables are processed and stored locally inside your browser/desktop storage (<code class="text-zinc-300">IndexedDB</code> &amp; <code class="text-zinc-300">localStorage</code>). Your manuscripts are never uploaded to any third-party cloud server.
+            All PDFs, highlights, sticky notes, and Literature Matrix tables are processed and stored locally inside your browser/desktop storage (<code class="text-zinc-300">IndexedDB</code> &amp; <code class="text-zinc-300">localStorage</code>). Only your registration profile (name, email, institution, and role) is saved in Firebase for academic user statistics—your manuscripts never leave your device.
           </p>
         </div>
         <div class="p-3 rounded-xl bg-[#121216] border border-zinc-800 space-y-1.5">
@@ -786,7 +825,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">KM-Reader Studio — App Updates</h3>
-            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v36.0</p>
+            <p id="updateVersionSubtitle" class="text-[11px] text-zinc-400">Installed Version: v37.20</p>
           </div>
         </div>
         <button id="closeUpdateModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
@@ -834,6 +873,172 @@
     </div>
   </div>
 
+  <!-- ==================== THESIS CITATION AUDIT MODAL (#citationAuditModal) ==================== -->
+  <div id="citationAuditModal" class="fixed inset-0 z-[97] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-[#18181d] border border-zinc-700/90 shadow-2xl overflow-hidden text-zinc-100">
+      <div class="px-5 py-4 border-b border-zinc-800 bg-[#121216] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center">
+            <i class="ph-bold ph-seal-check"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Thesis Citation Audit Mode</h3>
+            <p class="text-[11px] text-zinc-400">Verify any thesis claim against the cited PDF (Real? / Supports? / Figures? / Page)</p>
+          </div>
+        </div>
+        <button id="closeCitationAuditBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Select Cited Paper</label>
+          <select id="auditPaperSelect" class="w-full px-3 py-2 rounded-xl bg-[#121216] border border-zinc-700 text-zinc-100 focus:outline-none focus:border-indigo-500"></select>
+        </div>
+        <div>
+          <label class="block text-zinc-300 font-semibold mb-1">Sentence from Your Thesis / Manuscript</label>
+          <textarea id="auditThesisSentenceInput" rows="3" placeholder="Paste the sentence from your thesis (e.g., 'Abdulelah et al. (2024) reported that 29.1% of 1,477 Jordanian adults lacked information about CRC screening...')" class="w-full p-2.5 rounded-xl bg-[#121216] border border-zinc-700 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+        <div class="flex justify-end">
+          <button id="runCitationAuditBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold flex items-center gap-1.5 shadow cursor-pointer">
+            <i class="ph-bold ph-magnifying-glass"></i>
+            <span>Audit Citation Now</span>
+          </button>
+        </div>
+        <div id="citationAuditResultBox" class="hidden p-3.5 rounded-xl bg-[#121216] border border-zinc-700 space-y-1.5 text-xs select-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BATCH EXTRACTION AUDIT LOG & EVIDENCE TABLE DIFF MODAL (#auditLogModal) ==================== -->
+  <div id="auditLogModal" class="fixed inset-0 z-[97] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-[#18181d] border border-zinc-700/90 shadow-2xl flex flex-col overflow-hidden text-zinc-100">
+      <div class="px-5 py-4 border-b border-zinc-800 bg-[#121216] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 flex items-center justify-center">
+            <i class="ph-bold ph-clipboard-text"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Extraction Audit Log &amp; Evidence Table Check</h3>
+            <p class="text-[11px] text-zinc-400">Tracks quotes kept/dropped, page corrections, and compares against evidence_table.csv</p>
+          </div>
+        </div>
+        <button id="closeAuditLogBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs select-text">
+        <div class="p-3 rounded-xl bg-[#121216] border border-zinc-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-emerald-300">Compare Numbers Against <code class="text-zinc-200">evidence_table.csv</code> (Read-Only Diff)</span>
+            <button id="selectEvidenceCsvBtn" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer">
+              Load evidence_table.csv
+            </button>
+            <input id="evidenceCsvInput" type="file" accept=".csv,text/csv" class="hidden" />
+          </div>
+          <div id="evidenceDiffOutput" class="text-[11px] text-zinc-400">Upload your master <code>evidence_table.csv</code> to check for any numeric differences without overwriting your file.</div>
+        </div>
+        <div>
+          <div class="font-bold text-sky-300 mb-2">Batch Extraction History (Date, Read Coverage, Quotes Kept/Dropped, Page Fixes)</div>
+          <div id="auditLogEntriesList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FREE ACCOUNT REGISTRATION & LOGIN MODAL (#authAccountModal) ==================== -->
+  <div id="authAccountModal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#18181d] border border-zinc-700/90 shadow-2xl overflow-hidden text-zinc-100">
+      <div class="px-5 py-4 border-b border-zinc-800 bg-[#121216] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center">
+            <i class="ph-bold ph-user-circle"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">KM-Reader Studio Account</h3>
+            <p class="text-[11px] text-zinc-400">100% Free · Works on Web &amp; Desktop App</p>
+          </div>
+        </div>
+        <button id="closeAuthModalBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+
+      <!-- Signed-In Profile View -->
+      <div id="authProfileContainer" class="hidden p-5 space-y-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-[#121216] border border-emerald-500/35 space-y-1">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Signed In</div>
+          <div id="authProfileName" class="text-sm font-bold text-white">Researcher</div>
+          <div id="authProfileEmail" class="text-zinc-300">email@example.com</div>
+          <div id="authProfileInst" class="text-[11px] text-zinc-400">University</div>
+        </div>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">
+          Your PDFs, highlights, and Literature Matrices remain 100% private on your own device.
+        </p>
+        <div class="flex justify-end">
+          <button id="authSignOutBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/40 font-semibold transition cursor-pointer">
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Register / Sign In Form -->
+      <div id="authFormContainer" class="p-5 space-y-3.5 text-xs">
+        <div id="authReasonBanner" class="hidden p-2.5 rounded-xl bg-indigo-950/60 border border-indigo-500/40 text-indigo-200 text-[11px] leading-snug"></div>
+
+        <div class="flex items-center gap-1 p-1 rounded-xl bg-[#121216] border border-zinc-800">
+          <button id="authTabRegisterBtn" type="button" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold shadow transition cursor-pointer">Create Free Account</button>
+          <button id="authTabLoginBtn" type="button" class="flex-1 py-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 font-medium transition cursor-pointer">Sign In</button>
+        </div>
+
+        <form id="authSubmitForm" class="space-y-3">
+          <div id="authRegisterFields" class="space-y-3">
+            <div>
+              <label class="block text-zinc-300 font-semibold mb-1">Full Name</label>
+              <input id="authFullNameInput" type="text" placeholder="e.g., Dr. Amina Rahman" class="w-full px-3 py-2 rounded-xl bg-[#121216] border border-zinc-700 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-zinc-300 font-semibold mb-1">Institution / University</label>
+              <input id="authInstitutionInput" type="text" placeholder="e.g., Universiti Sains Malaysia (USM)" class="w-full px-3 py-2 rounded-xl bg-[#121216] border border-zinc-700 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-zinc-300 font-semibold mb-1">Role</label>
+              <select id="authRoleSelect" class="w-full px-3 py-2 rounded-xl bg-[#121216] border border-zinc-700 text-zinc-100 focus:outline-none focus:border-indigo-500">
+                <option value="Postgraduate Student">Postgraduate Student (Master / PhD)</option>
+                <option value="Undergraduate Student">Undergraduate Student</option>
+                <option value="Lecturer / Academic">Lecturer / Academic Staff</option>
+                <option value="Researcher / Clinician">Researcher / Clinician</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-zinc-300 font-semibold mb-1">Email Address</label>
+            <input id="authEmailInput" type="email" required placeholder="you@university.edu" class="w-full px-3 py-2 rounded-xl bg-[#121216] border border-zinc-700 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-zinc-300 font-semibold">Password (min. 6 characters)</label>
+              <button id="authForgotPasswordBtn" type="button" class="hidden text-[11px] text-sky-400 hover:underline cursor-pointer">Forgot Password?</button>
+            </div>
+            <input id="authPasswordInput" type="password" required minlength="6" placeholder="Create or enter your password" class="w-full px-3 py-2 rounded-xl bg-[#121216] border border-zinc-700 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div id="authStatusBox" class="hidden p-2.5 rounded-xl text-xs border"></div>
+
+          <button id="authSubmitBtn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow transition cursor-pointer">
+            <span id="authSubmitBtnLabel">Create Free Account</span>
+          </button>
+          <p class="text-[10.5px] text-zinc-500 text-center">
+            Free forever. Only your name, email &amp; institution are recorded—your PDFs stay 100% on your device.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION BANNER ==================== -->
   <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2 rounded-full bg-[#18181d] border border-zinc-700 shadow-2xl flex items-center gap-2 text-xs text-zinc-100">
     <span id="toastDot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
@@ -843,8 +1048,9 @@
   <!-- Modular Scripts -->
   <script src="js/security-lock.js"></script>
   <script src="js/installers.js"></script>
-  <script src="js/pdf-engine.js?v=36.0"></script>
-  <script src="js/matrix-ai.js?v=36.0"></script>
+  <script src="js/auth-firebase.js?v=37.20"></script>
+  <script src="js/pdf-engine.js?v=37.20"></script>
+  <script src="js/matrix-ai.js?v=37.20"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', function () {
