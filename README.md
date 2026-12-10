@@ -52,43 +52,6 @@ Built for postgraduate students, researchers, and lecturers who want to extract 
   * **Full-Text Recall & Anti-Duplication:** Raised core sentence budgets (`Setting / Population`, `Research Problem & Question`, `Main Results`, `Strengths & Limitations`, `Connection & Relevance`), added explicit `Aim:` / `Objective` detection, and tightened cross-type summary-vs-verbatim deduplication.
   * **Thesis Citation Audit & Extraction Audit Log:** Added **Citation Audit** (verify any thesis sentence against the cited PDF with page-verified proving quotes) and **Audit Log** (tracks read coverage, PDF-to-printed page offsets, quotes kept/dropped, and read-only numeric comparison against `evidence_table.csv`).
   * **Guarded Cross-Paper Synthesis Modal:** Dedicated full-screen popup modal for 4-part cross-paper thematic synthesis with plain-text statistical formatting and an explicit AI-written disclaimer.
-* **v34.6:**
-  * **Column-Aware Highlights:** Each page's real column gaps are now detected (any width or number), so a narrow sidebar beside the abstract (for example the BMJ Open "To cite" and "Prepublication history" panel) is read as its own column and no longer merges into abstract sentences or their highlights. Titles and full-width lines are read across the page, and quote marks, dashes and superscript numbers keep their printed place. Pages with no clear gap (wide tables) keep the earlier half-page reading. Re-run 1-Click Auto Matrix on papers extracted before v34.6.
-* **v34.5:**
-  * **Exact Highlight Boxes:** Auto Matrix highlights now start and end on the sentence's own characters instead of covering whole PDF text runs, so words from the previous or next sentence on the same line are no longer highlighted. Box height comes from the font's ascent and descent, and positions use the PDF page's own coordinates (offset or rotated pages). Re-run 1-Click Auto Matrix on papers extracted before v34.5 to refresh their boxes.
-* **v34.0:**
-  * **Newest Matrix Rows at the Top:** Newly extracted or updated papers now appear at row `#1` (`Latest`) at the top of the Literature Review Synthesis Matrix.
-  * **Matrix Search & Study Navigation:** Added an inline search bar (`Search matrix...` with live yellow match highlighting, `Enter`/`Shift+Enter` or Next/Prev arrows, and a *Filter matching rows only* toggle) plus a **Jump to study** dropdown selector.
-* **v33.0:**
-  * **Fixed Windows `.bat` Ampersand (`&`) Bug:** Escaped `&` (`^&`) in `echo [2/4] Creating Desktop ^& Start Menu shortcuts...` so Windows `cmd.exe` no longer tries to execute `Start Menu` as a command.
-* **v32.0:**
-  * **Top-Bar `Update` Button & HTTP 404 Fix:** Renamed the top-bar version pill to **`Update`** and updated the version checker to query GitHub Pages (`drkangmunir.github.io/km-reader-studio/version.json`) with `main`/`master` fallbacks so it never shows `HTTP 404`.
-  * **Guaranteed Desktop Window Launch (`start ""`):** Replaced PowerShell `Start-Process` with native Windows detached `start ""` in `Install-KM-Reader-Studio-Windows.bat` so the KM-Reader Studio window always pops up immediately after installation.
-* **v31.0:**
-  * **Bulletproof Windows Installer (`.ps1` File Execution):** Fixed nested double-quote escaping inside `Install-KM-Reader-Studio-Windows.bat` by running a clean temporary PowerShell script (`-File`), guaranteeing Desktop icon creation and automatic app launch on every Windows PC.
-* **v30.0:**
-  * **Windows `.bat` Installer Fix:** Fixed a Windows batch parser syntax error in step 2 (`ProgramFiles(x86)` parentheses inside a redirect block) so `Install-KM-Reader-Studio-Windows.bat` completes all 4 steps, creates the Desktop & Start Menu icons, and launches the app window automatically.
-* **v29.0:**
-  * **Standard OS "Save As" Dialog for All Exports:** Saving annotated PDFs, Matrix JSON archives, Excel CSVs (with UTF-8 BOM), BibTeX files, and Landscape Matrix PDFs now opens your computer's native folder navigator (`Save As`), letting you choose any destination folder and overwrite or rename files naturally without extra popups.
-* **v28.0:**
-  * **In-App 1-Click Auto-Updater (Desktop & Web):** Added an update status button (`v28`) in the top bar that automatically checks GitHub for new releases (`version.json`). Desktop users can update directly from inside the app or run **Update KM-Reader Studio** from the Windows Start Menu without manually re-downloading ZIPs.
-* **v27.0:**
-  * **Exact Single-Highlight Eraser Fix:** Fixed an internal ID collision when deleting and re-adding manual highlights so erasing `[15]` removes only `[15]` while keeping `[14]` intact in both the PDF and the Matrix.
-* **v26.0:**
-  * **Click-to-Erase Single Highlight:** The dock Eraser tool now deletes only the specific highlight or `[n]` pin you click (instead of wiping the whole page) and automatically removes that quote from the Literature Review Matrix.
-  * **Auto-Resequencing `[1]–[N]` Badges:** Editing, swapping (`⇄ alternatives`), manually highlighting, or deleting highlights automatically renumbers all `[1]–[N]` jump-links sequentially with zero number gaps.
-* **v25.0:**
-  * **Manual Highlight → Matrix Auto-Sync:** Semantic highlights (*Objective, Methodology, Findings, Limitations, Citation*) now automatically generate a numbered `[n]` pin on the PDF and append the verbatim quote + jump-link straight into the corresponding Literature Matrix column (marked `✓ checked`).
-* **v24.0:**
-  * Added **Verbatim Matrix** mode (`strictVerbatim` enabled by default) and numeric claim verification (`[!]` flag for unverified numbers).
-  * Added **Section-Aware Indexing** (`Abstract`, `Methods`, `Results`, `Limitations`, `Conclusion`) and citation-sentence filtering (`cites other work`).
-  * Added **Human-in-the-Loop Review Chips** (`auto`, `✓ checked`, `edited by hand`) and an interactive **`⇄ alternatives`** drawer to swap/add exact PDF sentences per field.
-  * Added Mendeley key & review progress columns to CSV/JSON exports and switched Service Worker (`sw.js`) to network-first updates.
-* **v22.0:** Added deterministic Page 1 DOI/journal metadata locking and dynamic landscape PDF export row heights.
-* **v20.0:** Added resizable split-pane divider (`PDF ↔ AI Assistant`) and fixed AI sidebar toggle on desktop/mobile.
-* **v18.0:** Fixed Windows Desktop `.bat` shortcut URI encoding for usernames containing spaces (`C:\Users\First Last\...`).
-* **v17.0:** Added API-first 3-step visual onboarding on the home screen and an interactive **Guide (`?`)** walkthrough modal.
-* **v15.0:** Added Progressive Web App (**PWA**) support (`manifest.json` + Service Worker) for offline mobile/desktop home-screen installation and zero-cookie visitor analytics.
 
 ---
 
